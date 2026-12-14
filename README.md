@@ -108,3 +108,7 @@ Versions use `Ver.MAJOR.MINOR.PATCH`: MAJOR when old backups can no longer be re
 
 - Secrets such as `.dev.vars` and `.env` are excluded by `.gitignore`. Never commit them.
 - This app is a bookkeeping aid. Make your own accounting and tax decisions; the accuracy of the results is not guaranteed.
+
+## License
+
+[MIT License](LICENSE). This app is a bookkeeping aid; the results are provided as is, without warranty.
