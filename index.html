@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>帳簿アプリ</title>
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="var(--fill)"/><path fill="#fff" d="M16 21Q15 8 26 7Q26 18 18 18V24H15V20Q6 20 6 11Q14 11 16 21"/></svg>農業帳簿</h1>
+  <label class="yr"><select id="year" aria-label="年分"></select>年</label>
+  <button class="menuBtn" popovertarget="tools">☰ メニュー</button>
+  <div id="tools" class="panel" popover onclick="if(event.target.closest('button,a'))this.hidePopover()">
+  <span id="helpLink"></span>
+  <button class="g" onclick="backup()">バックアップを保存</button>
+  <button class="g" id="undoBtn" onclick="undo()" aria-label="元に戻す">戻す</button>
+  <button class="g" id="redoBtn" onclick="redo()" aria-label="やり直す">やり直す</button>
+  <button class="g" id="syncBtn" onclick="syncClick()">共有ファイル</button>
+  <span id="lastBk" role="status" aria-live="polite"></span>
+  </div>
+  <div id="saveError" role="alert" hidden></div>
+  <div id="modes"></div>
+  <nav id="nav" aria-label="画面切替"></nav>
+</header>
+<div id="status"></div>
+<main id="view"></main>
+<!-- 使い方ガイド：機能ごとの使い方をまとめた guide.html（アプリと一緒に公開する） -->
+<footer>
+  <details id="extras"><summary>追加機能</summary><button class="g" onclick="openExtraAI()">農業AIを開く</button></details>
+  <span id="appVer"></span><a class="guide" href="guide.html" target="_blank" rel="noopener">使い方ガイド</a><a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>
+</footer>
+<dialog id="dlg"><form method="dialog" id="frm"></form></dialog>
+<!-- 区画マップの「かんたん入力」（スマホでは画面の下から出る） -->
+<dialog id="qs" class="sheet"><form method="dialog" id="qsFrm"></form></dialog>
+<div id="tip" popover="manual"></div>
+<div id="toast" hidden></div>
+
+<!-- 読み込み順に意味があります（上のファイルの部品を、下のファイルが使います） -->
+<script src="js/version.js"></script>
+<script src="js/state.js"></script>
+<script src="js/history.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/accounts.js"></script>
+<script src="js/areas.js"></script>
+<script src="js/glossary.js"></script>
+<script src="js/list.js"></script>
+<script src="js/app.js"></script>
+<script src="js/dialog.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/edit.js"></script>
+<script src="js/depreciation.js"></script>
+<script src="js/etax.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/map.js"></script>
+<script src="js/maptl.js"></script>
+<script src="js/mapquick.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/expfilter.js"></script>
+<script src="js/scrollhdr.js"></script>
+<script src="js/backupchain.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/crypto.js"></script>
+<script src="js/merge.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/gdrive.js"></script>
+<script src="js/oplog-conf.js"></script>
+<script src="js/oplog.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

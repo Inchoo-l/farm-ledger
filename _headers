@@ -1,0 +1,10 @@
+# 公開するページに付ける HTTP ヘッダー（Cloudflare Workers の静的アセットが読む）
+/*
+  # ほかのサイトの中に枠（iframe）で埋め込ませない（クリックをだます攻撃を防ぐ）
+  X-Frame-Options: DENY
+  # ファイルの種類を推測させない
+  X-Content-Type-Options: nosniff
+  # ほかのサイトへ移るとき、アドレスの詳しい部分を渡さない
+  Referrer-Policy: strict-origin-when-cross-origin
+  # 使わない機能（カメラ・マイク・位置情報など）を止める
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

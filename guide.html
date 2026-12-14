@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>使い方ガイド｜帳簿アプリ</title>
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  /* ===== 使い方ガイドの見た目 =====
+     色はアプリと同じ変数（css/style.css）を使い、ダークモードでも読めるようにする。
+     章のまとまりごとに色を変える：はじめに・記録＝緑、畑＝茶、申告＝紺、データ＝灰青 */
+  /* ガイドだけで色を決める（アプリの css/style.css が読み込めないとき＝ファイルを直接開いたときなども、同じ色になるように）
+     ライト・ダークとも、文字と背景の明るさの差（コントラスト比）が 4.5 以上になる組み合わせ */
+  :root{color-scheme:light dark;--bg:#f6f5ef;--card:#fff;--ink:#222;--sub:#595959;--line:#d6d6d6;--main:#2a6e2d;--main2:#e8f3e8}
+  @media(prefers-color-scheme:dark){:root{--bg:#1b1d1a;--card:#262925;--ink:#eee;--sub:#b5b5b5;--line:#454a43;--main:#8fd393;--main2:#2c3a2d}}
+  html:focus-within{scroll-behavior:smooth} /* ページ内の移動だけなめらかに。アプリから章へ飛んで開いたときは、すぐその章を出す */
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Yu Gothic UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;-webkit-text-size-adjust:100%}
+  .gd{--c:var(--main);--cf:var(--main);--c2:var(--main2);max-width:860px;margin:0 auto;padding:0 14px 110px;line-height:1.85}
+  /* --cf：白い文字を載せる塗り（見出しの帯・番号の丸など）／--c：カードの上の文字と枠／--c2：薄い地色
+     どれも文字と背景の明るさの差（コントラスト比）が 4.5 以上になる色にしている */
+  .g-start,.g-rec{--cf:#2a6e2d;--c:#2a6e2d;--c2:#e8f3e8}
+  .g-hat{--cf:#8a5410;--c:#8a5410;--c2:#fbeedb}
+  .g-tax{--cf:#3d5a80;--c:#3d5a80;--c2:#e3eaf3}
+  .g-data{--cf:#4b5866;--c:#4b5866;--c2:#e8edf1}
+  @media(prefers-color-scheme:dark){
+    .g-start,.g-rec{--cf:#2e6b31;--c:#8fd393;--c2:#2c3a2d}
+    .g-hat{--cf:#85531a;--c:#e8b77a;--c2:#3b3022}
+    .g-tax{--cf:#3d5a80;--c:#a9c4e6;--c2:#26313f}
+    .g-data{--cf:#4b5866;--c:#c2ced8;--c2:#2b3238}}
+
+  /* 表紙 */
+  .hero{display:block;margin:0 -14px 18px;border-radius:0 0 18px 18px;padding:26px 20px 22px;background:linear-gradient(135deg,#2f7d32,#3d5a80);color:#fff}
+  .hero h1{margin:0;font-size:26px;letter-spacing:.04em}
+  .hero p{margin:6px 0 0;font-size:15px;opacity:.95}
+  .hero .ver{display:inline-block;margin-top:10px;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.2);font-size:13px}
+  .gd .hero a{color:#fff;font-weight:bold;text-decoration:underline}
+
+  /* 目次：まとまりごとのカード */
+  #toc{scroll-margin-top:12px;font-size:18px;margin:6px 0 10px}
+  .gd nav.tocg{display:block;padding:0;border:0;columns:3 240px;column-gap:12px} /* アプリのタブ用の nav の指定を打ち消す */
+  .tocg .tocbox{break-inside:avoid;margin:0 0 12px}
+  .tocbox{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:10px 12px}
+  .tocbox h4{margin:0 0 6px;font-size:14px;color:var(--c);letter-spacing:.05em}
+  .tocbox ol{list-style:none;margin:0;padding:0}
+  .tocbox li{margin:2px 0}
+  .gd .tocbox a{display:flex;gap:8px;align-items:baseline;padding:4px 6px;border-radius:8px;color:var(--ink);text-decoration:none}
+  .gd .tocbox a:hover,.gd .tocbox a:focus-visible{background:var(--c2);color:var(--ink)}
+  .gd .tocbox a:focus-visible,.gd a:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+  .tocbox .no{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--cf);color:#fff;font-size:12px;font-weight:bold}
+  .tocbox small{display:block;color:var(--sub);font-size:12px;line-height:1.5}
+
+  /* 章：カード */
+  .sec{margin:22px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .sec>*:not(h2){margin-left:18px;margin-right:18px}
+  .sec h2{display:flex;align-items:center;gap:10px;margin:0;padding:12px 18px;font-size:20px;background:var(--cf);color:#fff;scroll-margin-top:10px}
+  .sec h2 .no{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:#fff;color:var(--cf);font-size:15px}
+  .gd h3{position:relative;font-size:16.5px;margin:24px 18px 8px;padding:2px 0 4px 12px;border-left:5px solid var(--c);border-bottom:1px dashed var(--line)}
+  .gd p,.gd li,.gd td,.gd th{font-size:15px}
+  .gd a{color:var(--c)}
+  .open{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 18px 4px;padding:4px 12px;border-radius:999px;background:var(--c2);font-size:14px}
+  .open::before{content:"開き方";padding:0 8px;border-radius:999px;background:var(--cf);color:#fff;font-size:12px;font-weight:bold}
+  .open b{color:var(--ink)}
+
+  /* 手順：番号の丸 */
+  .gd ol:not(.plain){list-style:none;counter-reset:st;padding-left:0}
+  .gd ol:not(.plain)>li{counter-increment:st;position:relative;padding:4px 0 4px 40px;min-height:30px}
+  .gd ol:not(.plain)>li::before{content:counter(st);position:absolute;left:0;top:5px;width:28px;height:28px;border-radius:50%;background:var(--cf);color:#fff;font-weight:bold;font-size:14px;display:grid;place-items:center}
+  .gd ul{padding-left:20px}
+  .gd ul>li::marker{color:var(--c)}
+
+  /* 表 */
+  .gd table{border-collapse:separate;border-spacing:0;width:calc(100% - 36px);margin:10px 18px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .gd th,.gd td{white-space:normal;vertical-align:top;padding:7px 10px;border:0;border-bottom:1px solid var(--line)}
+  /* 見出しの行は章の色で塗って白い文字。1列目（場所・項目名）は薄い章の色にして、2列目（説明）と見分ける */
+  .gd th{background:var(--cf);color:#fff;text-align:left}
+  .gd th+th{border-left:1px solid rgba(255,255,255,.35)}
+  .gd tr:last-child td{border-bottom:0}
+  .gd td{background:var(--card)}
+  .gd td:first-child{font-weight:bold;background:var(--c2);border-right:1px solid var(--line);width:34%}
+  .gd td .btn{white-space:normal} /* 表の中のボタン名は折り返して、1列目が広がりすぎないように */
+  .gd table{table-layout:fixed}
+  .gd table td:first-child,.gd table th:first-child{width:34%}
+  .gd table:has(tr>:nth-child(3)){table-layout:auto} /* 3列以上の表は、中身に合わせた幅にする（「色」などの短い列が広がりすぎない） */
+  .gd table:has(tr>:nth-child(3)) td:first-child,.gd table:has(tr>:nth-child(3)) th:first-child{width:auto;min-width:5.5em}
+  .gd th{word-break:keep-all}
+
+  /* ボタン・キーの見た目（アプリのボタンに似せる） */
+  .gd .btn{display:inline-block;padding:0 8px;border:1px solid var(--c);border-radius:6px;background:var(--card);color:var(--c);font-size:14px;line-height:1.7;white-space:nowrap;font-weight:bold}
+  .gd kbd{display:inline-block;padding:0 6px;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;background:var(--bg);font:13px/1.6 ui-monospace,monospace}
+
+  /* 囲み：注意・メモ・ポイント */
+  .note,.warnbox,.tip{margin:12px 18px;padding:10px 14px 10px 14px;border-radius:10px;border:1px solid;position:relative}
+  .note{background:rgba(100,116,139,.09);border-color:rgba(100,116,139,.35)}
+  .tip{background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.35)}
+  .warnbox{background:rgba(234,88,12,.08);border-color:rgba(234,88,12,.45)}
+  .note>b:first-child,.tip>b:first-child,.warnbox>b:first-child{display:table;margin:0 0 4px;padding:0 10px;border-radius:999px;color:#fff;font-size:12.5px}
+  .note>b:first-child{background:#64748b}
+  .tip>b:first-child{background:#15803d}
+  .warnbox>b:first-child{background:#c2410c}
+  .note>b:first-child+*,.tip>b:first-child+*{margin-top:0}
+
+  .new{display:inline-block;font-size:11.5px;font-weight:bold;padding:0 7px;border-radius:999px;background:#b45309;color:#fff;margin-left:6px;vertical-align:2px}
+  .rel{margin:14px 18px;font-size:14px;color:var(--sub)}
+  .rel a{display:inline-block;margin:2px 2px;padding:0 10px;border-radius:999px;background:var(--c2);text-decoration:none;font-weight:bold}
+  .gd .rel a:hover,.gd .rel a:focus-visible{background:var(--cf);color:#fff}
+  .gd p a:hover,.gd li a:hover,.gd td a:hover{text-decoration-thickness:2px}
+  .sec>p:last-child,.sec>ul:last-child,.sec>div:last-child{margin-bottom:18px}
+  .foot{margin:28px 0 0;text-align:center;font-size:14px;color:var(--sub)}
+
+  /* 目次へ戻るボタン：右下にいつも出す */
+  .totoc{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:10;display:flex;align-items:center;gap:4px;
+    padding:10px 16px;min-height:44px;border-radius:999px;background:#2a6e2d;color:#fff;font-size:15px;font-weight:bold;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.28)}
+  .totoc:hover,.totoc:focus-visible{filter:brightness(1.1)}
+  .totoc:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
+
+  @media (max-width:560px){
+    .sec>*:not(h2){margin-left:12px;margin-right:12px}
+    .gd h3,.open,.note,.warnbox,.tip,.rel{margin-left:12px;margin-right:12px}
+    .gd table{width:calc(100% - 24px);margin:10px 12px}
+    .sec h2{font-size:18px;padding:10px 12px}
+  }
+  @media print{.totoc{display:none}.sec{break-before:page;box-shadow:none}.hero{background:none;color:#000}}
+</style>
+</head>
+<body>
+<main class="gd">
+<div class="hero">
+  <h1>帳簿アプリ 使い方ガイド</h1>
+  <p>田んぼ・畑の経費、売上、口座、作付、減価償却、区画マップを記録・集計する、ブラウザだけで動くアプリです。</p>
+  <p>はじめて使うときは、最初に「<a href="#basics">画面の見方と基本操作</a>」を読んでください。</p>
+  <span class="ver">Ver.1.22 の画面に合わせています</span>
+</div>
+<h3 id="toc" style="border:0;margin-left:0">目次</h3>
+<nav class="tocg" aria-label="目次"><div class="tocbox g-start"><h4>はじめに</h4><ol class="plain"><li><a href="#basics"><span class="no">1</span><span>画面の見方と基本操作<small>画面の構成・最初にやること</small></span></a></li></ol></div><div class="tocbox g-rec"><h4>記録する</h4><ol class="plain"><li><a href="#expenses"><span class="no">2</span><span>経費<small>入力・複製・CSV</small></span></a></li><li><a href="#expsearch"><span class="no">3</span><span>経費の検索・絞り込み<small>言葉や条件で探す</small></span></a></li><li><a href="#sales"><span class="no">4</span><span>売上・収入<small>区分の選び方</small></span></a></li><li><a href="#accounts"><span class="no">5</span><span>貯金・口座<small>残高の自動計算</small></span></a></li><li><a href="#plantings"><span class="no">6</span><span>作付・苗<small>品種・植付日・追肥・間引き</small></span></a></li><li><a href="#fields"><span class="no">7</span><span>田んぼ・畑の一覧<small>面積の換算</small></span></a></li><li><a href="#assets"><span class="no">8</span><span>減価償却<small>高い機械の償却</small></span></a></li></ol></div><div class="tocbox g-hat"><h4>畑の区画マップ</h4><ol class="plain"><li><a href="#map"><span class="no">9</span><span>区画マップ<small>植える・収穫・配置・履歴</small></span></a></li></ol></div><div class="tocbox g-tax"><h4>集計と申告</h4><ol class="plain"><li><a href="#summary"><span class="no">10</span><span>田んぼ・畑の集計<small>収支と作付別の原価</small></span></a></li><li><a href="#total"><span class="no">11</span><span>全体の集計（申告用）<small>控除額・農業所得</small></span></a></li><li><a href="#etax"><span class="no">12</span><span>e-Tax入力ガイド<small>作成コーナーへの転記</small></span></a></li><li><a href="#glossary"><span class="no">13</span><span>用語集<small>言葉の意味</small></span></a></li></ol></div><div class="tocbox g-data"><h4>データを守る・共有する</h4><ol class="plain"><li><a href="#undo"><span class="no">14</span><span>元に戻す・やり直す<small>操作の取り消し</small></span></a></li><li><a href="#backup"><span class="no">15</span><span>バックアップと復元<small>保存・復元・合わせる</small></span></a></li><li><a href="#sync"><span class="no">16</span><span>共有ファイル（複数端末で同期）<small>家族で同じ帳簿を使う</small></span></a></li><li><a href="#autobackup"><span class="no">17</span><span>自動バックアップ<small>毎日Googleドライブに保存</small></span></a></li></ol></div></nav>
+<section class="sec g-start" aria-labelledby="basics">
+<h2 id="basics"><span class="no">1</span>画面の見方と基本操作</h2>
+
+<h3>画面の構成</h3>
+<p>画面は、上から「ヘッダー」「田んぼ／畑／全体の切り替え」「タブ」「中身」の順に並んでいます。</p>
+<table>
+<tr><th>場所</th><th>できること</th></tr>
+<tr><td>年分</td><td>集計・一覧に出す年を選びます。経費・売上は日付の年、作付は「年産」で絞り込まれます。</td></tr>
+<tr><td><span class="btn">バックアップを保存</span></td><td>今のデータを1つのファイル（JSON）に保存します。→「<a href="#backup">バックアップと復元</a>」</td></tr>
+<tr><td><span class="btn">戻す</span> <span class="btn">やり直す</span></td><td>直前の変更を取り消す・取り消しをやり直します。→「<a href="#undo">元に戻す・やり直す</a>」</td></tr>
+<tr><td><span class="btn">共有ファイル</span></td><td>複数のパソコン・スマホで同じデータを使うための同期の状態です。押すと設定画面が開きます。→「<a href="#sync">共有ファイル</a>」</td></tr>
+<tr><td>この端末／バックアップ出力</td><td>「この端末：保存済み 時刻」は、ブラウザ内への自動保存ができた時刻です。「バックアップ出力」は最後にバックアップを保存した日時で、「（以降に変更あり）」と出ていたら、その後に入力した内容があります。</td></tr>
+</table>
+<div class="warnbox"><b>注意</b>ヘッダーの下に赤い帯で「この端末への保存に失敗しました」と出たときは、画面を閉じずに、すぐに <span class="btn">バックアップを保存</span> を押してください。</div>
+
+<h3>田んぼ・畑・全体の切り替え</h3>
+<p>ヘッダーの大きなボタンで、表示する範囲を切り替えます。ヘッダーの色も変わります。</p>
+<table>
+<tr><th>切り替え</th><th>色</th><th>出てくるタブ</th></tr>
+<tr><td>田んぼ</td><td>緑</td><td>集計／経費／売上・収入／貯金・口座／作付・苗／入水記録／田んぼの一覧／減価償却（高い機械）／用語集</td></tr>
+<tr><td>畑</td><td>茶</td><td>区画マップ／作付／経費／売上・収入／貯金・口座／畑の集計／畑の一覧／用語集</td></tr>
+<tr><td>全体</td><td>紺</td><td>全体の集計（申告用）／貯金・口座／e-Tax入力ガイド／用語集／バックアップ</td></tr>
+</table>
+<ul>
+  <li>経費・売上・作付・圃場は、入力したときに表示していた側（田んぼ／畑）の記録になります。田んぼの経費は田んぼを表示して入力してください。</li>
+  <li>口座（貯金・口座）だけは、田んぼ・畑・全体で共通です。</li>
+  <li>確定申告に使う合計は「全体」で、田んぼと畑を足し合わせて見ます。</li>
+  <li>農業AIの接続を設定した端末では、「農業AI」タブも出ます。</li>
+</ul>
+
+<h3>申告に向けた確認事項</h3>
+<p>田んぼと全体の画面では、ヘッダーの下に、申告の前に入れておきたい項目のチェック結果が出ます。全部そろうと「アプリ内の入力チェックが完了しました」と出ます。足りない項目があるときは「内容を見る」で開けます。</p>
+<p>主なチェック内容：控除額の設定、青色申告承認申請書の確認、田んぼ・畑の登録、その年の作付の登録、売上・経費が1件以上あるか、取引先が空欄の経費、出荷先が空欄の売上。</p>
+<div class="note"><b>メモ</b>このチェックは、アプリに入力漏れがないかを見るためのものです。税務上の要件を満たしているかどうかの判定ではありません。</div>
+
+<h3>入力画面の共通の使い方</h3>
+<ul>
+  <li>一覧の上の <span class="btn">＋ 追加</span> で入力画面が開きます。各行の <span class="btn">編集</span> で直し、<span class="btn">削除</span> で消します（削除の前に確認が出ます）。</li>
+  <li>経費・売上には <span class="btn">複製</span> があります。同じ内容で、日付だけ今日にした入力画面が開きます。</li>
+  <li>赤い <b>※</b> は必ず入れる項目です。緑の <b>?</b> を押すと、その言葉の意味と例が出ます。</li>
+  <li>日付の欄を押すとカレンダーが開きます。日を押すと入力されて閉じます。「2026-11-07」の形で直接打つこともできます。</li>
+  <li><span class="btn">確定</span> で保存、<span class="btn">キャンセル</span> で保存せずに閉じます。画面の外側を押したり <kbd>Esc</kbd> を押したりしたときは、入力中の内容を捨ててよいか確認が出ます。</li>
+  <li>共有ファイルにつないで名前を入れていると、一覧の各行と編集画面に「入力：Har・修正：父」のように、入力した人・最後に直した人が出ます。<span class="new">新</span></li>
+</ul>
+
+<h3>最初にやること（おすすめの順番）</h3>
+<ol>
+  <li><b>口座を登録</b>：手元の現金や、JAの普通預金などを登録します（<a href="#accounts">貯金・口座</a>）。経費の入力には口座が必要です。</li>
+  <li><b>田んぼ・畑を登録</b>：圃場の名前と面積を登録します（<a href="#fields">田んぼ・畑の一覧</a>）。</li>
+  <li><b>作付を登録</b>：その年に、どこに何の品種を植えたかを登録します（<a href="#plantings">作付・苗</a>）。畑は<a href="#map">区画マップ</a>からも登録できます。</li>
+  <li><b>経費を入力</b>（<a href="#expenses">経費</a>）</li>
+  <li><b>売上を入力</b>（<a href="#sales">売上・収入</a>）</li>
+  <li><b>ときどきバックアップ</b>：データはブラウザの中にあるので、定期的にファイルに保存します（<a href="#backup">バックアップと復元</a>）。</li>
+</ol>
+<div class="tip"><b>ポイント</b>田んぼの「集計」タブの「はじめかた」にも同じ順番が出ます。まだ登録していない項目を押すと、その入力画面が開きます。</div>
+
+<h3>データの置き場所</h3>
+<ul>
+  <li>データは、今使っているブラウザの中に自動で保存されます。サーバーには送られません。</li>
+  <li>ブラウザの履歴やサイトデータを消すと、データも消えます。パソコンの故障でも消えます。必ずバックアップを取ってください。</li>
+  <li>別のパソコンやスマホで同じデータを使うには、「<a href="#sync">共有ファイル</a>」を設定します。</li>
+  <li>画面のいちばん下に、今のバージョン（例：帳簿アプリ Ver.1.22.1）が出ます。</li>
+</ul>
+</section>
+<section class="sec g-rec" aria-labelledby="expenses">
+<h2 id="expenses"><span class="no">2</span>経費</h2>
+<p class="open"><b>田んぼ／畑 →「経費」</b></p>
+<p>買った物や払ったお金を入力します。経費は選んだ口座から引き落とされ、口座の残高が自動で減ります。勘定科目ごとに集計され、確定申告（青色申告決算書）の金額のもとになります。</p>
+
+<h3>はじめる前に</h3>
+<ul>
+  <li>先に口座を1つ以上登録しておく必要があります（<a href="#accounts">貯金・口座</a>）。口座がないまま <span class="btn">＋ 追加</span> を押すと、口座の画面に移ります。</li>
+  <li>田んぼの経費は「田んぼ」、畑の経費は「畑」を表示して入力します。入力画面の見出しに、どちらの記録になるかが出ます。</li>
+</ul>
+
+<h3>経費の一覧</h3>
+<p>ヘッダーで選んだ年分の経費が、新しい日付から順に並びます。上に、その年の合計金額と件数が出ます。一覧の上の検索ボックスと「絞り込み」で探せます（<a href="#expsearch">経費の検索・絞り込み</a>）。</p>
+
+<h3>経費を入力する</h3>
+<ol>
+  <li><span class="btn">＋ 追加</span> を押します。</li>
+  <li>日付を入れます。</li>
+  <li>勘定科目を選びます。選ぶと、その科目の説明と例が下に出て、必要な入力欄だけが表示されます。</li>
+  <li>摘要（品名）と取引先を入れます。</li>
+  <li>金額を入れます。数量と単価を入れた場合は、金額を空欄にすると「数量×単価」で自動計算されます。</li>
+  <li>引き落とし口座を選びます。</li>
+  <li>必要なら「どの作付の費用か」「適格請求書（インボイス）あり」「メモ」を入れて、<span class="btn">確定</span> を押します。</li>
+</ol>
+
+<h3>入力項目</h3>
+<table>
+<tr><th>項目</th><th>説明</th></tr>
+<tr><td>日付 ※</td><td>支払った日・買った日</td></tr>
+<tr><td>勘定科目 ※</td><td>青色申告決算書（農業所得用）の科目。迷ったら「?」や<a href="#glossary">用語集</a>を見てください</td></tr>
+<tr><td>摘要（品名） ※</td><td>何を買ったか（例：元肥 化成肥料）</td></tr>
+<tr><td>品種</td><td>苗・種もみを買ったときの品種。「種苗費」のときだけ表示され、必須になります</td></tr>
+<tr><td>取引先 ※</td><td>買った店・払った相手</td></tr>
+<tr><td>数量・単価</td><td>種苗費・肥料費・農薬衛生費など、数で買う科目のときだけ表示されます</td></tr>
+<tr><td>金額(円・税込) ※</td><td>支払った金額。数量と単価を入れたときは空欄でも可</td></tr>
+<tr><td>引き落とし口座 ※</td><td>お金が出ていった口座。この口座の残高が減ります</td></tr>
+<tr><td>どの作付の費用か</td><td>特定の作付だけに使った費用なら選びます。共通費なら「共通」のまま。税金・共済掛金など、作付に紐づけにくい科目では表示されません</td></tr>
+<tr><td>適格請求書（インボイス）あり</td><td>インボイス（登録番号のある領収書・請求書）を受け取ったらチェック</td></tr>
+<tr><td>メモ</td><td>領収書の保管場所など</td></tr>
+</table>
+<div class="tip"><b>記入例</b>苗を買ったときは、勘定科目「種苗費」で、品種・数量・単価・購入先を入れ、「どの作付の費用か」で植えた作付を選びます。品種別・圃場別の原価が計算されます。</div>
+
+<h3>複製・編集・削除</h3>
+<ul>
+  <li><span class="btn">複製</span>：同じ内容で、日付だけ今日にした入力画面が開きます。毎月の同じ支払いなどに便利です。</li>
+  <li><span class="btn">編集</span>：内容を直します。</li>
+  <li><span class="btn">削除</span>：確認のあと削除します。間違えたときは <span class="btn">戻す</span> で戻せます。</li>
+</ul>
+
+<h3>CSV出力</h3>
+<p>一覧の上の <span class="btn">CSV出力（2026年）</span> で、その年分・今表示している側（田んぼ／畑）の経費を CSV ファイル（例：expenses_2026.csv）に保存します。Excel で開けます。</p>
+<div class="warnbox"><b>注意</b>存在しない日付（2月30日など）は保存できません。取引先が空欄の経費があると、ヘッダーの「申告に向けた確認事項」に件数が出ます。</div>
+<p class="rel">関連：<a href="#expsearch">経費の検索・絞り込み</a>／<a href="#accounts">貯金・口座</a>／<a href="#plantings">作付・苗</a>／<a href="#summary">集計</a></p>
+</section>
+<section class="sec g-rec" aria-labelledby="expsearch">
+<h2 id="expsearch"><span class="no">3</span>経費の検索・絞り込み</h2>
+<p class="open"><b>田んぼ／畑 →「経費」の一覧の上</b></p>
+<p>たくさんの経費の中から、言葉や条件で探す機能です。検索の欄に言葉を入れるだけで、すぐに一覧が絞り込まれ、見つかった部分に色が付きます。</p>
+
+<h3>言葉で検索する</h3>
+<ul>
+  <li>経費のすべての項目が検索の対象です。一覧に出ていない「メモ」なども探します。メモで見つかったときは、摘要の下に「メモ：…」と出ます。</li>
+  <li>スペースで区切ると、すべての言葉を含む経費だけになります（例：「JA 肥料」）。</li>
+  <li>全角／半角、大文字／小文字、ひらがな／カタカナの違いは気にしなくて大丈夫です（「ja」で「JA」、「まるち」で「マルチ」が見つかります）。</li>
+  <li>金額は、カンマがあってもなくても探せます（「56000」でも「56,000」でも）。</li>
+  <li>「インボイス」で検索すると、インボイスありの経費が見つかります。</li>
+</ul>
+
+<h3>条件で絞り込む</h3>
+<p>「絞り込み」を開くと、条件を細かく指定できます。パソコンでは最初から開いています。スマホでは「絞り込み」を押して開きます。</p>
+<table>
+<tr><th>条件</th><th>使い方</th></tr>
+<tr><td>日付（開始）・日付（終了）</td><td>その期間の経費だけにします。片方だけでも使えます</td></tr>
+<tr><td>摘要・品種・取引先</td><td>言葉の一部を入れると、それを含む経費だけにします</td></tr>
+<tr><td>金額（最小）・金額（最大）</td><td>金額の範囲で絞ります</td></tr>
+<tr><td>口座</td><td>口座を選びます。「未設定」で、口座を選んでいない経費を探せます</td></tr>
+<tr><td>作付</td><td>作付を選びます。「共通（作付に紐づけなし）」で共通費だけにできます</td></tr>
+<tr><td>インボイス</td><td>あり／なし</td></tr>
+<tr><td>勘定科目</td><td>チェックした科目だけにします。複数選べます</td></tr>
+</table>
+<ul>
+  <li>条件はすべて「かつ」で組み合わさります（全部に当てはまる経費だけが出ます）。</li>
+  <li>ヘッダーの「年分」とも組み合わさります。別の年の経費を探すときは、先に年分を変えてください。</li>
+  <li>見出しに「絞り込み（3件の条件）」のように、入っている条件の数が出ます。</li>
+</ul>
+
+<h3>結果の見方と条件のクリア</h3>
+<ul>
+  <li>一覧の上の合計は、絞り込んだ経費だけの合計です。「（5件／全11件中）」のように、全体の件数も出ます。</li>
+  <li><span class="btn">条件をクリア</span> で、検索の言葉と条件をすべて消します。</li>
+  <li>条件は、ほかのタブに移ったり、経費を編集・削除したりしても残ります。ページを開き直すと消えます。</li>
+</ul>
+<div class="tip"><b>ポイント</b>「科目＝肥料費、日付＝4月〜6月」のように絞ると、時期ごとの肥料代の合計がすぐ分かります。</div>
+</section>
+<section class="sec g-rec" aria-labelledby="sales">
+<h2 id="sales"><span class="no">4</span>売上・収入</h2>
+<p class="open"><b>田んぼ／畑 →「売上・収入」</b></p>
+<p>売ったお金・もらったお金を入力します。売上は選んだ口座に加算され、口座の残高が自動で増えます。自分で食べた分（家事消費）や補助金も、ここに入力します。</p>
+
+<h3>売上・収入を入力する</h3>
+<ol>
+  <li><span class="btn">＋ 追加</span> を押します。</li>
+  <li>日付と区分を選びます（区分は下の表を参照）。</li>
+  <li>出荷先・取引先、品種、数量(kg)、金額を入れます。</li>
+  <li>入金口座を選びます（家事消費・事業消費のときは不要）。</li>
+  <li>必要なら「作付との紐づけ」で、どの作付の売上かを選び、<span class="btn">確定</span> を押します。</li>
+</ol>
+
+<h3>区分の選び方</h3>
+<table>
+<tr><th>区分</th><th>どんなとき</th><th>口座</th></tr>
+<tr><td>出荷売上（JA等）</td><td>JA・業者に出荷して代金を受け取った</td><td>必要</td></tr>
+<tr><td>直売・相対売上</td><td>直売所や知り合いに直接売った</td><td>必要</td></tr>
+<tr><td>家事消費</td><td>自分の家で食べた分・親戚にあげた分（売ったときの値段で計算）</td><td>不要</td></tr>
+<tr><td>事業消費</td><td>自分の農業に使った分（自家用の種もみなど）</td><td>不要</td></tr>
+<tr><td>補助金・交付金</td><td>国・市などからもらった交付金</td><td>必要</td></tr>
+<tr><td>その他の収入</td><td>作業受託料など、上のどれにも当たらないもの</td><td>必要</td></tr>
+</table>
+<div class="note"><b>メモ</b>家事消費や補助金・交付金も、収入として申告する必要があります。忘れずに入力してください。</div>
+
+<h3>作付との紐づけ</h3>
+<p>売上を作付に紐づけておくと、集計の「作付別 原価計算」の「売上紐づけ」と、e-Tax入力ガイドの「⑥ 収入金額の明細（作物別）」に反映されます。</p>
+
+<h3>複製・CSV出力</h3>
+<p><span class="btn">複製</span> で、同じ内容で日付だけ今日にした入力画面が開きます。<span class="btn">CSV出力（2026年）</span> で、その年分の売上を CSV ファイル（例：sales_2026.csv）に保存します。</p>
+<div class="warnbox"><b>注意</b>「出荷売上（JA等）」「直売・相対売上」で出荷先が空欄だと、ヘッダーの「申告に向けた確認事項」に件数が出ます。</div>
+<p class="rel">関連：<a href="#accounts">貯金・口座</a>／<a href="#plantings">作付・苗</a>／<a href="#summary">集計</a>／<a href="#etax">e-Tax入力ガイド</a></p>
+</section>
+<section class="sec g-rec" aria-labelledby="accounts">
+<h2 id="accounts"><span class="no">5</span>貯金・口座</h2>
+<p class="open"><b>田んぼ／畑／全体 →「貯金・口座」</b>（どこから開いても同じ内容）</p>
+<p>通帳の残高や手元の現金を、口座ごとに登録します。経費・売上を入力するときに口座を選ぶと、残高が自動で増減します。上の「現在の貯金額 合計」は、「全体の集計」にも出ます。</p>
+
+<h3>口座を登録する</h3>
+<ol>
+  <li><span class="btn">＋ 追加</span> を押します。</li>
+  <li>口座名・場所を入れます（例：JA普通預金、手元の現金）。</li>
+  <li>種類を選びます（普通預金／定期預金／現金（手元）／クレジットカード／その他）。</li>
+  <li>開始残高に、通帳や財布にある今のお金を入れます。</li>
+  <li>開始残高の日付（残高を確認した日）を入れて、<span class="btn">確定</span> を押します。</li>
+</ol>
+
+<h3>残高の自動計算</h3>
+<p><b>現在の残高 ＝ 開始残高 ＋ その口座に入った売上・収入 － その口座から出た経費</b></p>
+<ul>
+  <li>全期間の記録で計算します（年分には関係ありません）。</li>
+  <li>家事消費・事業消費は、お金が動かないので計算に入りません。</li>
+</ul>
+
+<h3>口座が未設定の記録があるとき</h3>
+<p>口座を選んでいない経費・売上があると、経費・売上・集計の画面の上に、オレンジの枠でお知らせが出ます。<span class="btn">口座を選んで一括で割り当てる</span> で、まとめて1つの口座に割り当てられます。1件ずつ直すときは、各記録の <span class="btn">編集</span> で口座を選びます。</p>
+<div class="warnbox"><b>注意</b>経費・売上が紐づいている口座は削除できません。口座どうしのお金の移動（預金の引き出し、カードの引き落としなど）を入力する機能はまだありません。必要なときは開始残高を直してください。</div>
+</section>
+<section class="sec g-rec" aria-labelledby="plantings">
+<h2 id="plantings"><span class="no">6</span>作付・苗</h2>
+<p class="open"><b>田んぼ →「作付・苗」</b>／<b>畑 →「作付」</b></p>
+<p>その年に、どの圃場に何の品種（作物）を植えたかを記録します。苗の入手先、植付日、収穫日、収量も管理できます。作付は、原価計算や区画マップのもとになります。先に「<a href="#fields">田んぼ・畑の一覧</a>」で圃場を登録してください。</p>
+
+<h3>作付を登録する</h3>
+<ol>
+  <li><span class="btn">＋ 追加</span> を押します。</li>
+  <li>年産（何年に収穫する分か）と圃場を選びます。畑では、区画も選べます。</li>
+  <li>品種・作物を入れます（例：コシヒカリ、ネギ）。</li>
+  <li>用途、苗の入手先・数量、植付日、収穫予定日などを入れて、<span class="btn">確定</span> を押します。</li>
+</ol>
+
+<h3>入力項目</h3>
+<table>
+<tr><th>項目</th><th>説明</th></tr>
+<tr><td>年産 ※</td><td>何年産の作物か（例：2026）</td></tr>
+<tr><td>圃場 ※</td><td>植えた田んぼ・畑</td></tr>
+<tr><td>区画</td><td>畑の中の区画（畑のときだけ）。選ぶと区画マップに出ます</td></tr>
+<tr><td>品種・作物 ※</td><td>コシヒカリ、ネギなど。同じ名前は区画マップで同じ色になります</td></tr>
+<tr><td>用途</td><td>主食用米、飼料用米、野菜・畑作など</td></tr>
+<tr><td>苗の入手先・苗の数量</td><td>購入先や「自家育苗」、苗の枚数・箱数</td></tr>
+<tr><td>植付日／収穫予定日／収穫日</td><td>収穫予定日を入れると、区画マップに「収穫まで◯日」と出ます</td></tr>
+<tr><td>収量</td><td>kg（米は玄米）。反収や60kgあたりの原価の計算に使います</td></tr>
+<tr><td>被覆資材（畑のみ）</td><td>マルチをしている／藁を敷いている。区画マップで作物の帯に模様が付きます</td></tr>
+<tr><td>作業日（畑のみ）</td><td>元肥・土寄せ1回目・2回目をした日と、追肥・間引きをした日。<b>追肥と間引きは何回でも入れられます</b><span class="new">新</span></td></tr>
+<tr><td>メモ</td><td>自由に</td></tr>
+</table>
+
+<h3>追肥・間引きを何回も入れる<span class="new">新</span></h3>
+<ol>
+  <li>作付の入力画面で、「追肥をした日」の <span class="btn">＋ 追肥を追加</span>（間引きは <span class="btn">＋ 間引きを追加</span>）を押すと、日付の欄が増えます。</li>
+  <li>欄の左に「1回目」「2回目」…と、何回目かが自動で出ます。</li>
+  <li>いらない欄は <span class="btn">消す</span> で消します。</li>
+  <li><span class="btn">確定</span> で保存すると、日付の古い順に並べ直し、何回目かも付け直します。</li>
+</ol>
+<p>一覧には「1回目 2026-10-24、2回目 2026-11-07」、区画マップの説明には「追肥 1回目 10/24・2回目 11/7」のように出ます。</p>
+
+<h3>苗の購入との関係</h3>
+<p>苗・種もみの代金は、ここではなく「<a href="#expenses">経費</a>」に勘定科目「種苗費」で入力します。そのとき「どの作付の費用か」でこの作付を選ぶと、品種別の原価に入ります。</p>
+
+<h3>削除するとき</h3>
+<p>作付を削除すると、紐づいていた経費・売上は残り、紐づけだけが外れます（経費は「共通費」として扱われます）。</p>
+<div class="tip"><b>ポイント</b>畑の作付は、「<a href="#map">区画マップ</a>」の「作物を植える」や、区画を押して出る「かんたん入力」からも登録できます。</div>
+</section>
+<section class="sec g-rec" aria-labelledby="fields">
+<h2 id="fields"><span class="no">7</span>田んぼ・畑の一覧</h2>
+<p class="open"><b>田んぼ →「田んぼの一覧」</b>／<b>畑 →「畑の一覧」</b></p>
+<p>田んぼ・畑（圃場）の名前と面積を登録します。面積は a（アール）でも、町・反・畝でも入力できます。一覧では「30a（3反0畝）」のように両方で表示されます。</p>
+
+<h3>圃場を登録する</h3>
+<ol>
+  <li><span class="btn">＋ 追加</span> を押します。</li>
+  <li>圃場名を入れます（例：上の田、家の前の畑）。</li>
+  <li>面積を入れます。a の欄に入れても、町・反・畝の欄に入れても、もう一方が自動で計算されます。</li>
+  <li>区分（自作地／借地）を選びます。田んぼで借地なら、年間小作料も入れられます。</li>
+  <li><span class="btn">確定</span> を押します。</li>
+</ol>
+
+<h3>面積の単位と換算</h3>
+<table>
+<tr><th>一覧の上の「換算」</th><th>1反の大きさ</th></tr>
+<tr><td>尺貫法どおり</td><td>1反＝約991.7㎡＝約9.92a</td></tr>
+<tr><td>概算</td><td>1反＝10a</td></tr>
+</table>
+<p>1町＝10反、1反＝10畝です。登記簿の面積は㎡なので、1a＝100㎡として入れてください（例：2,500㎡ → 25a）。</p>
+
+<h3>小作料について</h3>
+<p>「年間小作料」は参考として記録するための欄で、経費の合計には入りません。実際に払った小作料は、「経費」に勘定科目「小作料・賃借料」で入力してください（取引先に地主さんの名前を入れると、e-Tax入力ガイドの「地代・賃借料の内訳」に出ます）。</p>
+
+<h3>畑の場合・削除するとき</h3>
+<ul>
+  <li>「畑」で登録した畑は、1つの畑が1枚の「区画マップ」になります。畑の一覧には小作料の欄は出ません。</li>
+  <li>作付が紐づいている圃場は削除できません。先に作付の圃場を変えるか、作付を削除してください。</li>
+  <li>畑を削除すると、その畑の区画（地図の配置）も一緒に消えます。</li>
+</ul>
+</section>
+<section class="sec g-rec" aria-labelledby="assets">
+<h2 id="assets"><span class="no">8</span>減価償却</h2>
+<p class="open"><b>田んぼ →「減価償却（高い機械）」</b></p>
+<p>トラクターやコンバインなど、何年も使う高い機械を登録すると、毎年の減価償却費を自動で計算します。計算した金額は、集計と e-Tax入力ガイドに反映されます。</p>
+
+<h3>どんな物を登録するか</h3>
+<table>
+<tr><th>取得価額（買った値段）</th><th>扱い</th></tr>
+<tr><td>10万円未満</td><td>ふつうは経費（農具費など）で、その年に全額を入れます。ここには登録しません</td></tr>
+<tr><td>10万円以上〜30万円未満</td><td>青色申告なら、一括で経費にできる特例があります（年間合計300万円まで）</td></tr>
+<tr><td>それ以上</td><td>ここに登録し、耐用年数にわたって少しずつ経費にします（定額法）</td></tr>
+</table>
+
+<h3>資産を登録する</h3>
+<ol>
+  <li><span class="btn">＋ 追加</span> を押します。</li>
+  <li>資産名（トラクターなど）と取得日（使い始めた日）を入れます。</li>
+  <li>取得価額（買った値段）と耐用年数を入れます。</li>
+  <li>事業専用割合を入れます。農業だけに使うなら 100% のままです。</li>
+  <li><span class="btn">確定</span> を押します。</li>
+</ol>
+<div class="note"><b>メモ</b>耐用年数は、国税庁の耐用年数表で確認してください（例：農業用の機械は7年）。</div>
+
+<h3>計算のしかた（定額法）</h3>
+<ul>
+  <li>償却率は「1 ÷ 耐用年数」を小数第3位まで切り上げた値です（例：7年＝0.143）。</li>
+  <li>1年分の償却費＝取得価額 × 償却率。</li>
+  <li>買った年は、使い始めた月から12月までの月数分だけです（例：9月に買ったら4か月分）。</li>
+  <li>最後は 1円（備忘価額）を残して終わります。</li>
+  <li>事業専用割合が 100% 未満なら、その割合をかけた額（事業分）が経費になります。</li>
+</ul>
+
+<h3>計算結果を見る場所</h3>
+<ul>
+  <li>田んぼの「集計」のいちばん下の減価償却費の表。経費の内訳にも「減価償却費（事業分）」として足されます。</li>
+  <li>「e-Tax入力ガイド」の「④ 減価償却費の計算」。</li>
+  <li>減価償却費は「共通費」として、作付別の原価に面積の割合で配られます。</li>
+</ul>
+</section>
+<section class="sec g-hat" aria-labelledby="map">
+<h2 id="map"><span class="no">9</span>区画マップ</h2>
+<p class="open"><b>畑 →「区画マップ」</b></p>
+<p>畑を区画に分けて地図のように並べ、どの区画に何を植えているか、植えてから何日か、収穫まであと何日かをひと目で見られます。区画を押すだけで、作物の植付や収穫を記録できます。先に「畑の一覧」で畑を登録します（登録した畑1つが、地図1枚になります）。</p>
+
+<h3>画面の見方</h3>
+<table>
+<tr><th>場所</th><th>できること</th></tr>
+<tr><td>畑の選択欄</td><td>表示する畑を切り替えます</td></tr>
+<tr><td><span class="btn">作物を植える</span></td><td>区画を選ぶ欄と、よく植える作物のボタンが出ます。作物を押すと、その区画の「かんたん入力」が開きます<span class="new">新</span></td></tr>
+<tr><td><span class="btn">地図</span> <span class="btn">履歴（時間軸）</span></td><td>地図と、作付の履歴の表示を切り替えます</td></tr>
+<tr><td>基準日・<span class="btn">今日</span></td><td>その日に何を植えていたかを表示します。過去の日にすると、前の年の様子も見られます</td></tr>
+<tr><td>地図の上＝</td><td>地図の上が向いている方角（北・東・南・西）。コンパスの赤い矢印が北です</td></tr>
+<tr><td><span class="btn">＋ 区画を追加</span></td><td>名前を付けた区画を作り、地図に置きます</td></tr>
+</table>
+<ul>
+  <li><b>栽培中</b>：作物ごとの色の帯が出ます。「植付から◯日」「収穫まで◯日」も出ます。1つの区画に複数の作物を植えると、帯が並びます。</li>
+  <li>マルチは紺の斜線、藁は黄の斜線が帯に重なります。</li>
+  <li><b>空き</b>：土の色で「＋ 植える」の印が出ます。前に植えていた作物（前作）も表示されます。</li>
+  <li><b>植付予定</b>：植付日が基準日より後の作付がある区画です。</li>
+</ul>
+<div class="note"><b>メモ</b>収穫予定日を3日過ぎた作物は、収穫日を入れていなくても地図から消えます（区画の詳しい情報に「地図に出していない作物」として出ます）。</div>
+
+<h3>区画を作る</h3>
+<ol>
+  <li><span class="btn">＋ 区画を追加</span> を押します。</li>
+  <li>区画の名前（例：A区、北側）を入れて OK を押します。</li>
+  <li>区画が地図の空いている場所に置かれます。選ばれた状態なので、そのままドラッグして好きな場所に動かせます。</li>
+</ol>
+
+<h3>作物を植える</h3>
+<p><b>上の「作物を植える」から</b><span class="new">新</span></p>
+<ol>
+  <li>畑の選択欄の下の <span class="btn">作物を植える</span> を押します。</li>
+  <li>「区画」の欄で植える区画を選びます（地図で選んでいる区画、または空いている区画が最初に入っています）。</li>
+  <li>よく植える作物のボタンを押すと、その作物が入った「かんたん入力」が開きます。ほかの作物は <span class="btn">ほかの作物</span> を押します。</li>
+</ol>
+<p><b>区画を押して「かんたん入力」から</b></p>
+<ol>
+  <li>区画を押して選び、もう一度押すと「かんたん入力」が開きます（スマホでは画面の下から出ます）。</li>
+  <li>作物名を入れます。前に植えたことのある作物は、ボタンを押すだけで入ります。</li>
+  <li>植付日を確かめます（最初は基準日が入っています）。</li>
+  <li>収穫予定日を入れます。「30日後」「60日後」などのボタンで、植付日からの日数で入れられます。</li>
+  <li>必要なら「マルチ」「藁」にチェックして、<span class="btn">植える</span> を押します。</li>
+</ol>
+<p>用途・苗の入手先・メモなども入れたいときは <span class="btn">詳しく入力</span> を押すと、作付の入力画面が開きます。</p>
+
+<h3>収穫を記録する</h3>
+<p>栽培中の区画のかんたん入力には、植えている作物の一覧が出ます。</p>
+<ul>
+  <li><span class="btn">収穫した</span>：基準日を収穫日として記録します。収穫日の当日から、その区画は空きとして扱われます（同じ日に次の作物を植えられます）。</li>
+  <li><span class="btn">編集</span>：作付の入力画面で、日付などを直します。</li>
+  <li>「この区画にもう1つ植える」を開くと、同じ区画に別の作物を追加できます。</li>
+</ul>
+
+<h3>区画の詳しい情報</h3>
+<p>区画を選ぶと、地図の下に区画の詳しい情報と、作付の履歴の表が出ます。</p>
+<ul>
+  <li><span class="btn">作物を植える</span>／<span class="btn">詳しく入力して追加</span>：作付を追加します。</li>
+  <li><span class="btn">区画名・メモを変える</span>：区画の名前・メモを変えます。</li>
+  <li><span class="btn">地図から外す</span>：区画を地図から外します（区画は残り、「地図に置いていない区画」に出ます）。</li>
+  <li><span class="btn">作物の配置を自動に戻す</span>：手で動かした作物の帯を、等分の並びに戻します。</li>
+  <li><span class="btn">区画を削除</span>：区画を消します（作付は消えず、区画だけが未設定になります）。</li>
+  <li>区画の色：区画の地色（枠・見出し）を好きな色にできます。<span class="btn">作物の色に戻す</span> で元に戻ります。</li>
+  <li>表の「マルチ」「藁」のチェックは、その場で切り替えられます。</li>
+</ul>
+
+<h3>区画・作物の帯の位置と大きさを変える<span class="new">新</span></h3>
+<ol>
+  <li>区画を押して選びます（黄色い取っ手が出ます）。</li>
+  <li>区画をドラッグすると移動、四隅・四辺の取っ手をドラッグすると大きさが変わります。</li>
+  <li>選んでいる区画の中の作物の帯も、ドラッグで移動、四隅・四辺で大きさ（縦に細くもできます）を変えられます。</li>
+  <li>作物の帯は、近くの帯や区画の端に近づけると<b>吸い付いて</b>、境目がぴったりそろいます。吸い付いている間は赤い点線が出ます。端から離れていれば自由に置けます（パソコンでは <kbd>Alt</kbd> を押しながら動かすと吸い付きません）。</li>
+  <li>何もないところを押すか <kbd>Esc</kbd> で、選ぶのをやめます。</li>
+</ol>
+<p>あとから植えた作物と、最後に動かした帯が手前に出ます。パソコンでは、選んでいない区画もそのままドラッグできます。</p>
+
+<h3>履歴（時間軸）</h3>
+<p><span class="btn">履歴（時間軸）</span> を押すと、その畑の作付の歴史を横長の図で見られます。横が時間（年・月）、縦が作物です。</p>
+<ul>
+  <li><span class="btn">◀ 1年前</span> <span class="btn">1年後 ▶</span>、「開始」の年で期間を動かします。<span class="btn">今に戻す</span> で今日の周り、<span class="btn">全期間</span> ですべての期間を出します。</li>
+  <li>「表示」で 1年〜10年の幅、「区画」で特定の区画だけを選べます。</li>
+  <li>実線の棒は収穫日あり、点線の棒は収穫予定（収穫日の入力なし）です。赤い縦線が今日です。</li>
+  <li>作業をした日は、棒の上に「元」「追」「土1」「土2」「間」の丸い印で出ます。追肥・間引きは入れた回数だけ出ます。</li>
+  <li>棒を押すと、その作付の編集画面が開きます。</li>
+  <li>植付日を入れていない作付は、時間軸に出せないので、下にボタンで表示されます。</li>
+</ul>
+<div class="tip"><b>ポイント</b>連作を避けたいときは、区画で絞り込んで、前の年に何を植えたかを確認すると便利です。</div>
+
+<h3>スマホで使うとき</h3>
+<p>地図が画面の幅に収まるように表示されます。畑の追加・畑の情報・方角は「設定」にたたまれています。区画を押すと、かんたん入力が画面の下から出ます。</p>
+</section>
+<section class="sec g-tax" aria-labelledby="summary">
+<h2 id="summary"><span class="no">10</span>田んぼ・畑の集計</h2>
+<p class="open"><b>田んぼ →「集計」</b>／<b>畑 →「畑の集計」</b></p>
+<p>選んだ年分の、収入・経費・もうけ（差引金額）と、作付ごとの原価を自動で計算します。入力した経費・売上から計算するので、ここで入力する項目はほとんどありません。</p>
+
+<h3>はじめかた</h3>
+<p>データが少ないうちは、集計の上に「はじめかた」が開いています。番号の順に登録していくと、集計ができるようになります。「済」が付いた項目は登録済みです。未登録の項目を押すと、その入力画面が開きます。すべて登録すると自動でたたまれます。</p>
+<p>上の <span class="btn">＋ 経費を入力</span> <span class="btn">＋ 売上を入力</span> から、タブを切り替えずにすぐ入力できます。</p>
+
+<h3>収支の概算</h3>
+<table>
+<tr><th>項目</th><th>意味</th></tr>
+<tr><td>収入金額</td><td>その年の売上・収入の合計（家事消費・補助金も含む）</td></tr>
+<tr><td>必要経費</td><td>その年の経費の合計＋減価償却費（事業分）</td></tr>
+<tr><td>差引金額</td><td>収入金額－必要経費。マイナスなら赤字で表示されます</td></tr>
+</table>
+<div class="note"><b>メモ</b>青色申告特別控除と農業所得は、田んぼと畑を合わせて計算するため、「全体」の「<a href="#total">全体の集計（申告用）</a>」で確認します。</div>
+
+<h3>収入の内訳・経費の内訳</h3>
+<p>収入は売上の区分ごと、経費は決算書（農業所得用）と同じ勘定科目ごとに合計されます。経費のいちばん下に「減価償却費（事業分）」が足されます。</p>
+
+<h3>作付別 原価計算</h3>
+<table>
+<tr><th>列</th><th>計算のしかた</th></tr>
+<tr><td>直接費</td><td>その作付に紐づけた経費の合計</td></tr>
+<tr><td>共通費配賦</td><td>作付に紐づけていない経費＋減価償却費を、圃場の面積の割合で分けた額</td></tr>
+<tr><td>原価計</td><td>直接費＋共通費配賦</td></tr>
+<tr><td>10aあたり原価</td><td>原価計 ÷ 面積(a) × 10</td></tr>
+<tr><td>反収(kg/10a)</td><td>収量 ÷ 面積(a) × 10</td></tr>
+<tr><td>60kgあたり原価</td><td>原価計 ÷ 収量 × 60（1俵＝60kg）</td></tr>
+<tr><td>売上紐づけ</td><td>その作付に紐づけた売上の合計</td></tr>
+</table>
+<p>表の下の「品種別まとめ」では、同じ品種の作付を足し合わせて表示します。</p>
+<div class="tip"><b>ポイント</b>原価を正しく出すには、苗・種もみ・その作物だけに使った肥料などの経費を入力するときに「どの作付の費用か」を選んでください。紐づけていない「種苗費」があると、集計に注意が出ます。</div>
+
+<h3>苗・種苗の購入一覧／減価償却費</h3>
+<p>勘定科目が「種苗費」の経費が一覧で出ます。田んぼの集計には、いちばん下に「減価償却費」の表も出ます（減価償却は田んぼ側で管理します）。</p>
+
+<h3>畑の集計</h3>
+<p>畑の「畑の集計」も同じ見方です。畑で入力した経費・売上・作付だけで計算します。減価償却費の表は出ません。</p>
+<p class="rel">関連：<a href="#total">全体の集計</a>／<a href="#expenses">経費</a>／<a href="#sales">売上・収入</a>／<a href="#plantings">作付・苗</a>／<a href="#assets">減価償却</a></p>
+</section>
+<section class="sec g-tax" aria-labelledby="total">
+<h2 id="total"><span class="no">11</span>全体の集計（申告用）</h2>
+<p class="open"><b>全体 →「全体の集計（申告用）」</b></p>
+<p>田んぼと畑を合わせた、確定申告に使う合計を表示します。青色申告特別控除の金額を選ぶと、農業所得の概算も出ます。</p>
+
+<h3>田んぼと畑の別々の集計・照合</h3>
+<p>田んぼと畑それぞれの、収入・経費・差引、内訳、作付別の原価を並べて見られます。「内訳と申告用の合計との照合」を開くと、全部の記録の合計と一致しているかを確かめられます。「一致しています」と出ていれば大丈夫です。合わないときは、田・畑の区別がない古い記録などがあるかもしれません。</p>
+
+<h3>申告用の合計</h3>
+<table>
+<tr><th>項目</th><th>意味</th></tr>
+<tr><td>収入金額</td><td>田んぼ＋畑の売上・収入＋農産物の棚卸高の増減（期末－期首）</td></tr>
+<tr><td>必要経費</td><td>田んぼ＋畑の経費＋減価償却費＋専従者給与</td></tr>
+<tr><td>差引金額</td><td>収入金額－必要経費</td></tr>
+<tr><td>青色申告特別控除</td><td>下で選んだ控除額（差引金額より多くはなりません）</td></tr>
+<tr><td>農業所得</td><td>差引金額－青色申告特別控除（概算）</td></tr>
+<tr><td>現在の貯金額</td><td>すべての口座の現在の残高の合計</td></tr>
+</table>
+
+<h3>控除額と承認の設定</h3>
+<ol>
+  <li>「控除額の設定」で、申告の方法に合う金額を選びます。</li>
+  <li>青色申告承認申請書を提出して承認されていれば、「青色申告承認申請書を提出し承認済み」にチェックします。</li>
+</ol>
+<table>
+<tr><th>選択</th><th>説明</th></tr>
+<tr><td>10万円</td><td>簡易簿記。このアプリの記帳で対応できるのはこれです（適用要件は確認してください）</td></tr>
+<tr><td>55万円</td><td>複式簿記（貸借対照表を含む）の帳簿が別に必要です</td></tr>
+<tr><td>65万円</td><td>55万円の要件に加えて、e-Tax 等の要件があります</td></tr>
+<tr><td>なし</td><td>控除しない</td></tr>
+<tr><td>未設定</td><td>まだ選んでいない状態。控除なしで計算され、「申告に向けた確認事項」に出ます</td></tr>
+</table>
+<div class="warnbox"><b>注意</b>55万円・65万円の控除には、貸借対照表を含む複式簿記の帳簿が必要です。このアプリだけでは満たせないので、会計ソフトを使うか、控除額を10万円にしてください。</div>
+
+<h3>棚卸高・専従者給与</h3>
+<p>期首・期末の農産物の棚卸高と専従者給与は、「<a href="#etax">e-Tax入力ガイド</a>」の「① アプリに入っていない金額を入力」で入れます。入れると、この画面の合計にも反映されます。</p>
+<div class="note"><b>メモ</b>ここの金額は概算です。実際の申告は、税務署・税理士・会計ソフトで確認してください。</div>
+</section>
+<section class="sec g-tax" aria-labelledby="etax">
+<h2 id="etax"><span class="no">12</span>e-Tax入力ガイド</h2>
+<p class="open"><b>全体 →「e-Tax入力ガイド」</b></p>
+<p>国税庁の「確定申告書等作成コーナー」で青色申告決算書（農業所得用）を作るときに、入力する金額を決算書の項目の順に並べて表示します。<span class="btn">コピー</span> で金額をそのまま貼り付けられます。</p>
+
+<h3>使い方の流れ</h3>
+<ol>
+  <li>国税庁のサイトの「確定申告書等作成コーナー」を開き、青色申告決算書（農業所得用）の作成を選びます。</li>
+  <li>このガイドを上から順に見ながら、作成コーナーの画面の同じ名前の項目を探します。</li>
+  <li>右の <span class="btn">コピー</span> を押すと「コピーしました」と出るので、作成コーナーの入力欄に貼り付けます（<kbd>Ctrl</kbd>＋<kbd>V</kbd>）。</li>
+</ol>
+<div class="note"><b>メモ</b>項目名は年によって変わることがあります。一致しない項目は、国税庁のその年の記載要領で確認してください。上に注意（控除額が未設定、取引先が空欄の経費など）が出ていたら、先に直してください。</div>
+
+<h3>① アプリに入っていない金額を入力</h3>
+<p>売上や経費からは分からない3つの金額を、ここで入れます。年分ごとに保存され、「全体の集計」にも反映されます。</p>
+<ul>
+  <li><b>期首の農産物の棚卸高</b>：前の年の終わりに、売らずに残っていた農産物の金額。</li>
+  <li><b>期末の農産物の棚卸高</b>：今年の終わりに残っている農産物の金額。</li>
+  <li><b>専従者給与</b>：家族に払った給料（届出が必要です）。</li>
+</ul>
+
+<h3>② 収入金額</h3>
+<table>
+<tr><th>決算書の項目</th><th>アプリのどの区分から計算するか</th></tr>
+<tr><td>販売金額</td><td>出荷売上（JA等）＋直売・相対売上</td></tr>
+<tr><td>家事消費の金額</td><td>家事消費</td></tr>
+<tr><td>事業消費の金額</td><td>事業消費</td></tr>
+<tr><td>雑収入</td><td>補助金・交付金＋その他の収入</td></tr>
+<tr><td>期首・期末の農産物棚卸高</td><td>①で入れた金額</td></tr>
+<tr><td>収入金額の計</td><td>販売＋家事＋事業＋雑収入＋期末－期首</td></tr>
+</table>
+
+<h3>③〜⑦</h3>
+<ul>
+  <li><b>③ 経費</b>：勘定科目ごとに並びます。専従者給与と、④の減価償却費の合計も入ります。</li>
+  <li><b>④ 減価償却費の計算</b>：決算書の欄と同じ並びで、取得年月・取得価額・償却方法・耐用年数・償却率・償却月数・本年分の償却費・事業専用割合・必要経費に入れる額・未償却残高を表示します。</li>
+  <li><b>⑤ 差引金額と所得金額</b>：差引金額、青色申告特別控除額（「全体の集計」で選んだ金額）、所得金額です。</li>
+  <li><b>⑥ 収入金額の明細（作物別）</b>：その年産の作付を品種ごとにまとめ、面積・収量・収入を出します。売上を作付に紐づけていないと 0円になります。</li>
+  <li><b>⑦ 地代・賃借料の内訳（支払先別）</b>：勘定科目「小作料・賃借料」の経費を、取引先ごとにまとめます。取引先に地主さんの名前を入れておいてください。</li>
+</ul>
+<div class="warnbox"><b>注意</b>このガイドは転記の補助です。申告の内容は、税務署・税理士・会計ソフトで確認してください。</div>
+</section>
+<section class="sec g-tax" aria-labelledby="glossary">
+<h2 id="glossary"><span class="no">13</span>用語集</h2>
+<p class="open"><b>田んぼ／畑／全体 →「用語集」</b></p>
+<p>勘定科目や申告の言葉など、帳簿に出てくる言葉の意味と具体例をまとめた表です（用語・意味・具体例の3列）。</p>
+<ul>
+  <li>画面のあちこちにある緑の <b>?</b> を押すと、同じ説明がふきだしで出ます。ほかの場所を押すと閉じます。</li>
+  <li>経費の「勘定科目」や、売上の「区分」を選ぶと、選んだ項目の意味と例が選択欄のすぐ下に出ます。</li>
+</ul>
+<div class="tip"><b>ポイント</b>どの勘定科目にすればよいか迷ったら、「具体例」の列を見比べてください。例：くわ・コンテナなど1つ10万円未満の道具は「農具費」、育苗箱・ビニール・米袋は「諸材料費」。</div>
+</section>
+<section class="sec g-data" aria-labelledby="undo">
+<h2 id="undo"><span class="no">14</span>元に戻す・やり直す</h2>
+<p class="open"><b>ヘッダーの <span class="btn">戻す</span> <span class="btn">やり直す</span></b></p>
+<p>間違えて削除・編集したときに、直前の状態に戻せます。戻しすぎたときは「やり直す」で取り消しを取り消せます。</p>
+<ul>
+  <li><span class="btn">戻す</span>：直前の変更（追加・編集・削除・設定の変更・復元など）を取り消します。</li>
+  <li><span class="btn">やり直す</span>：元に戻した変更を、もう一度やり直します。</li>
+  <li>取り消せる変更がないときは、ボタンが薄くなって押せません。ボタンにマウスを乗せると、あと何回戻せるかが出ます。</li>
+</ul>
+<table>
+<tr><th>操作</th><th>キー</th></tr>
+<tr><td>元に戻す</td><td><kbd>Ctrl</kbd>＋<kbd>Z</kbd></td></tr>
+<tr><td>やり直す</td><td><kbd>Ctrl</kbd>＋<kbd>Y</kbd> または <kbd>Ctrl</kbd>＋<kbd>Shift</kbd>＋<kbd>Z</kbd></td></tr>
+</table>
+<h3>知っておくこと</h3>
+<ul>
+  <li>さかのぼれるのは、直近50回までです。ページを開き直すと、取り消しの記録は消えます。</li>
+  <li>入力画面を開いている間は使えません。文字を入力している欄の中では、ブラウザのふつうの「文字の取り消し」が優先されます。</li>
+  <li>新しい変更をすると、「やり直す」の記録は消えます。</li>
+  <li>共有ファイルにつないでいるときは、元に戻した内容も共有ファイルに保存されます。共有ファイルの内容を取り込んだときは、それより前には戻せません。</li>
+  <li>バックアップから復元した直後や、ファイルの記録を合わせた直後でも、「戻す」で前の状態に戻せます。</li>
+</ul>
+</section>
+<section class="sec g-data" aria-labelledby="backup">
+<h2 id="backup"><span class="no">15</span>バックアップと復元</h2>
+<p class="open"><b>ヘッダーの <span class="btn">バックアップを保存</span></b>／<b>全体 →「バックアップ」</b></p>
+<p>データは今使っているブラウザの中に保存されています。ブラウザの履歴削除やパソコンの故障で消えることがあるため、定期的にバックアップ（ファイルへの保存）をしてください。</p>
+
+<h3>バックアップを保存する</h3>
+<ol>
+  <li>ヘッダーの <span class="btn">バックアップを保存</span> を押します。agri-backup-26_11_13.json のような名前（日付入り）のファイルがダウンロードされます。</li>
+  <li>ダウンロードされたファイルを、OneDrive・USBメモリなど、このパソコンとは別の場所にも保存します。</li>
+  <li>ヘッダーの「バックアップ出力：日時」が新しくなったことを確かめます。</li>
+</ol>
+<div class="note"><b>メモ</b>「バックアップ出力」の日時は、ダウンロードを始めた時刻です。ファイルがちゃんと保存されたかも確認してください。</div>
+
+<h3>バックアップの画面のボタン</h3>
+<table>
+<tr><th>ボタン</th><th>できること</th></tr>
+<tr><td>バックアップを保存（JSON）</td><td>ヘッダーのボタンと同じです</td></tr>
+<tr><td>暗号化してバックアップ</td><td>パスワード（8文字以上）を付けて保存します（ファイル名は ….enc.json）</td></tr>
+<tr><td>復元する</td><td>バックアップのファイルを選んで、<b>今のデータをすべて置き換えて</b>その時の状態に戻します</td></tr>
+<tr><td>ファイルの記録を合わせる<span class="new">新</span></td><td>今のデータは置き換えずに、ファイルにだけある記録と、空の項目だけを足します。同期で消えた記録を戻すときなどに使います</td></tr>
+</table>
+<div class="warnbox"><b>注意</b>暗号化したバックアップは、パスワードを忘れると誰にも復元できません。パスワードは別の場所に控えてください。</div>
+
+<h3>バックアップから復元する</h3>
+<ol>
+  <li>全体 →「バックアップ」を開き、<span class="btn">復元する</span> を押します。</li>
+  <li>バックアップのファイル（.json）を選びます。暗号化したファイルなら、パスワードを入れます。</li>
+  <li>「現在のデータをすべて置き換えます。よろしいですか？」と出たら、OK を押します。</li>
+</ol>
+<div class="tip"><b>ポイント</b>間違って復元したときは、すぐに <span class="btn">戻す</span> を押すと、復元する前の状態に戻せます。</div>
+
+<h3>ファイルの記録を合わせる<span class="new">新</span></h3>
+<ol>
+  <li>全体 →「バックアップ」の <span class="btn">ファイルの記録を合わせる</span> を押し、ファイルを選びます。</li>
+  <li>「追加◯件・修正◯件」のように、足す内容の件数が出ます。両方で違う値になっている項目は、今のデータの値を残します。</li>
+  <li>OK を押すと合わせます。<span class="btn">戻す</span> で合わせる前に戻せます。</li>
+</ol>
+
+<h3>自動バックアップから復元する（フル＋増分）</h3>
+<ol>
+  <li>Google ドライブの「バックアップ」フォルダのファイルを<b>すべて</b>ダウンロードします（zip になったら展開します）。</li>
+  <li><span class="btn">自動バックアップから復元（ファイルを複数選ぶ）</span> を押し、.json のファイルをまとめて選びます（<kbd>Ctrl</kbd>＋<kbd>A</kbd> など）。</li>
+  <li>パスワードを聞かれたら、共有ファイルと同じパスワードを入れます。</li>
+  <li>「フルバックアップ（日付）＋増分◯件 を当てはめて、◯月◯日 の状態に戻します」と出たら、OK を押します。</li>
+</ol>
+<p>増分が抜けているときは、足りない日付を知らせて、何も変えずに止まります。増分のファイルだけを「復元する」で選ぶと、案内が出て止まります。</p>
+
+<h3>同期時に退避したデータ</h3>
+<p>共有ファイルの同期で内容が食い違ったときは、合わせる・採用する直前の両方のデータがこの端末に退避されます。共有ファイルの欄の「同期時に退避したデータ」から JSON で保存でき、「復元する」や「ファイルの記録を合わせる」で読み込めます。</p>
+
+<h3>CSV出力（Excel 用）</h3>
+<p>経費・売上の一覧の上の <span class="btn">CSV出力（2026年）</span> で、その年分の経費・売上を CSV ファイルに保存できます。CSV からは復元できないので、バックアップには JSON を使ってください。</p>
+
+<h3>帳簿の保存について（青色申告）</h3>
+<p>帳簿と、領収書・請求書などの証憑は、原則7年間（一部5年）保存が必要です。領収書は日付順に保管し、経費の「メモ」に保管場所を書いておくと探しやすくなります。メールやネットで受け取った請求書などは、電子データのまま保存する必要があります。</p>
+</section>
+<section class="sec g-data" aria-labelledby="sync">
+<h2 id="sync"><span class="no">16</span>共有ファイル（複数端末で同期）</h2>
+<p class="open"><b>ヘッダーの <span class="btn">共有ファイル</span></b>／<b>全体 →「バックアップ」の「共有ファイル」</b></p>
+<p>データのファイルをクラウド（Google ドライブなど）に置くと、入力した内容が自動でそのファイルに保存され、ほかのパソコン・スマホの変更も数秒で取り込まれます。家族で同じ帳簿を使うときに使います。</p>
+
+<h3>つなぎ方を選ぶ</h3>
+<table>
+<tr><th>方法</th><th>向いている使い方</th><th>使える端末</th></tr>
+<tr><td>Google ドライブに直接つなぐ</td><td>スマホでも使いたい。同期ソフトを入れたくない</td><td>パソコン・スマホ（https のアドレスで開いたとき）</td></tr>
+<tr><td>同期フォルダを使う</td><td>パソコンに Google Drive for desktop・OneDrive・Dropbox などが入っている</td><td>パソコンの Chrome / Edge のみ</td></tr>
+</table>
+
+<h3>方法1：Google ドライブに直接つなぐ</h3>
+<p><b>最初に1回だけ：クライアントIDを作る（無料・5分ほど）</b></p>
+<ol>
+  <li>Google Cloud Console でプロジェクトを作ります。</li>
+  <li>「APIとサービス」→「ライブラリ」で Google Drive API を有効にします。</li>
+  <li>「OAuth 同意画面」を設定します（ユーザーの種類は「外部」）。「公開ステータス」を「本番環境」にするか、「テストユーザー」に自分の Gmail を追加します。</li>
+  <li>「認証情報」→「認証情報を作成」→「OAuth クライアント ID」で、種類「ウェブ アプリケーション」を選び、「承認済みの JavaScript 生成元」に、このアプリのアドレスを追加します（設定画面に表示されます）。</li>
+  <li>表示された「クライアント ID」を、<span class="btn">クライアントIDを入力</span> から貼り付けます（….apps.googleusercontent.com で終わる文字列。秘密の情報ではありません）。</li>
+</ol>
+<p><b>接続する</b></p>
+<ol>
+  <li><span class="btn">Google ドライブに接続</span> を押し、Google にログインして許可します。</li>
+  <li>ドライブ直下にこのアプリのファイルがあれば、それを開きます。なければ新しく作ります。</li>
+  <li>新しく作るときは「暗号化しますか？」と聞かれます。パスワード（8文字以上）を入れると暗号化します（おすすめ）。空欄なら暗号化しません。</li>
+  <li>続けて「<b>入力する人の名前</b>」を聞かれるので、自分の名前を入れます（例：Har、父）。<span class="new">新</span></li>
+  <li>2台目以降も、同じ Google アカウントで <span class="btn">Google ドライブに接続</span> を押せば、同じファイルにつながります。</li>
+</ol>
+<ul>
+  <li>このアプリが見られるのは、このアプリが作ったファイルだけです。ドライブのほかのファイルには触れません。</li>
+  <li>Google のログインは約1時間で切れます。自動で取り直しますが、できないときはヘッダーが「共有ファイルに再接続」になるので、押してください。それまでの入力はブラウザに残っています。</li>
+</ul>
+
+<h3>方法2：同期フォルダを使う</h3>
+<ol>
+  <li><b>1台目</b>：<span class="btn">新しい共有ファイルを作る</span> を押し、パソコンの同期フォルダ（Google ドライブや OneDrive のフォルダ）の中に保存します。パスワードと、入力する人の名前を聞かれます。</li>
+  <li><b>2台目以降</b>：同じファイルが同期されたら、<span class="btn">既存の共有ファイルを開く</span> でそのファイルを選びます。</li>
+  <li>以後は、どのパソコンで入力しても自動で保存・反映されます。次回からは自動で再接続します（許可を求められたら、ヘッダーのボタンを押します）。</li>
+</ol>
+<div class="note"><b>メモ</b>反映の速さは、クラウドの同期ソフトの速さにも左右されます（数秒〜数十秒）。</div>
+
+<h3>入力する人の名前<span class="new">新</span></h3>
+<ul>
+  <li>共有ファイルを作るとき（パスワードを決めたあと）と、開いたときに、この端末でまだ名前を入れていなければ聞かれます。</li>
+  <li>名前は、記録の「入力した人」「最後に直した人」として、一覧の各行と編集画面に出ます。</li>
+  <li>名前はこの端末だけに保存されます。変えるときは、共有ファイルの欄の <span class="btn">名前を変える</span> を押します。</li>
+</ul>
+
+<h3>ヘッダーの表示</h3>
+<table>
+<tr><th>表示</th><th>状態</th></tr>
+<tr><td>共有ファイル：未接続</td><td>共有ファイルを使っていない</td></tr>
+<tr><td>同期済み（ドライブ／ファイル）</td><td>保存と取り込みができている（「・暗号化」は暗号化あり）</td></tr>
+<tr><td>共有ファイルに保存中…／保存待ち</td><td>保存している途中</td></tr>
+<tr><td>共有ファイルに再接続</td><td>ログインや許可が切れた。押すと再接続</td></tr>
+<tr><td>同期エラー</td><td>保存・読み込みに失敗した。押すと再接続を試みる</td></tr>
+<tr><td>同期を保留中：内容を選ぶ</td><td>両方で同じ項目を違う値に直した（下の「内容が食い違ったとき」）</td></tr>
+</table>
+
+<h3>暗号化</h3>
+<p>パスワードを設定すると、共有ファイルの中身（口座残高・取引先なども含む）を暗号化します。クラウドの運営会社や、アカウントを乗っ取った人にも読めません。</p>
+<ul>
+  <li><span class="btn">暗号化する（おすすめ）</span>：接続中のファイルを暗号化します。</li>
+  <li><span class="btn">パスワードを変更</span>／<span class="btn">暗号化をやめる</span>：暗号化しているときに出ます。</li>
+  <li>パスワードはどこにも保存されません。パソコンを再起動したあとなど、再接続のときに入力します。</li>
+  <li>パスワードを変えたら、ほかの端末では一度接続を解除して、新しいパスワードで開き直します。</li>
+  <li>暗号化されるのは「共有ファイル」と「暗号化バックアップ」だけです。ブラウザ内のデータは暗号化されません。</li>
+</ul>
+<div class="warnbox"><b>注意</b>パスワードを忘れると、データは誰にも復元できません。忘れないように別の場所にも控えてください。パスワードは推測されにくい8文字以上にしてください。</div>
+
+<h3>内容が食い違ったとき<span class="new">新</span></h3>
+<p>同期していない間にそれぞれの端末で入力しても、<b>両方の記録を自動で合わせます</b>。片方で足した記録・直した項目・消した記録は、それぞれ反映されます。合わせたときは「共有ファイルと、この端末の記録を合わせました（追加◯件…）」と出ます。</p>
+<p>同じ記録の同じ項目を、両方で違う値に直したときだけ、選ぶ画面が出ます。</p>
+<ul>
+  <li><span class="btn">両方を合わせる</span>：両方の記録をすべて残します。両方で違う値に直した項目だけ、この端末の値にします（迷ったらこれ）。</li>
+  <li><span class="btn">共有ファイルを採用</span>：共有ファイルの内容で、この端末を置き換えます（この端末だけにある記録は消えます）。</li>
+  <li><span class="btn">この端末を採用</span>：この端末の内容で、共有ファイルを置き換えます（共有ファイルだけにある記録は消えます）。</li>
+  <li><span class="btn">保留する</span>：今は決めません。</li>
+</ul>
+<p>どれを選んでも、その前に両方のデータがこの端末に退避されます（「同期時に退避したデータ」から保存できます）。</p>
+
+<h3>接続を解除する</h3>
+<p><span class="btn">接続を解除</span> を押すと、共有ファイルとのつながりを切ります。データはこの端末のブラウザに残ります。</p>
+<div class="note"><b>メモ</b>共有ファイルを使っていても、念のため「バックアップを保存（JSON）」は定期的に行ってください。</div>
+</section>
+<section class="sec g-data" aria-labelledby="autobackup">
+<h2 id="autobackup"><span class="no">17</span>自動バックアップ</h2>
+<p class="open"><b>Google ドライブの「バックアップ」フォルダ</b>（設定は backup-worker フォルダの手順書）</p>
+<p>毎日深夜1時（日本時間）に、Google ドライブの共有ファイルを、ドライブの「バックアップ」フォルダへ自動で保存する仕組みです。アプリとは別に、最初に1回だけ設定が必要です（30〜40分ほど）。共有ファイルを「Google ドライブに直接つなぐ」方法で使っている必要があります。</p>
+
+<h3>どんな仕組みか</h3>
+<ul>
+  <li>日曜日はフルバックアップ（データ全部）、ほかの曜日は増分バックアップ（前の日からの追加・変更・削除だけ）を保存します。</li>
+  <li>フォルダには、いつも「フル1個＋次のフルまでの増分」だけが入ります。古いものは、新しいフルが保存できてからゴミ箱へ移ります。</li>
+  <li>ファイル名の例：フル_1108.json、増分_1109.json</li>
+  <li>失敗したときは、スマホに通知（ntfy というアプリ）が届きます。</li>
+  <li>共有ファイルを暗号化している場合、バックアップも暗号化されたままです。</li>
+  <li>費用は無料（Cloudflare・Google・ntfy の無料の範囲）です。</li>
+</ul>
+
+<h3>設定の流れ</h3>
+<p>くわしい手順は backup-worker/設定手順書.md に書いてあります。</p>
+<table>
+<tr><th>番号</th><th>やること</th><th>どこで</th></tr>
+<tr><td>1</td><td>Google の OAuth を「本番環境」にする</td><td>Google Cloud</td></tr>
+<tr><td>2</td><td>リフレッシュトークンを取る</td><td>Google OAuth Playground</td></tr>
+<tr><td>3</td><td>通知（ntfy）を用意する</td><td>スマホ</td></tr>
+<tr><td>4</td><td>共有ファイルの「鍵」を表示する（暗号化しているときだけ）</td><td>アプリ</td></tr>
+<tr><td>5</td><td>秘密情報を Cloudflare に登録する</td><td>パソコン（PowerShell）</td></tr>
+<tr><td>6</td><td>手元で動作確認する</td><td>パソコン（PowerShell）</td></tr>
+<tr><td>7</td><td>公開する（デプロイ）</td><td>パソコン（PowerShell）</td></tr>
+</table>
+
+<h3>アプリでの操作（手順4）</h3>
+<ol>
+  <li>全体 →「バックアップ」の「共有ファイル」を開きます。</li>
+  <li>「暗号化」の <span class="btn">自動バックアップ用の鍵を表示</span> を押します。</li>
+  <li>共有ファイルのパスワードをもう一度入れると、鍵が表示されます（パスワードそのものは表示されません）。</li>
+  <li>この鍵を、手順5で Cloudflare に登録します。</li>
+</ol>
+<div class="warnbox"><b>注意</b>鍵はパスワードと同じくらい大切です。人に見せないでください。パスワードを変えたら、鍵も登録し直してください。</div>
+
+<h3>復元のしかた</h3>
+<table>
+<tr><th>方法</th><th>どんなとき</th><th>やり方</th></tr>
+<tr><td>A：アプリの画面から（おすすめ）</td><td>最新の状態に戻したい</td><td>フォルダのファイルを全部ダウンロードし、全体 →「バックアップ」の「自動バックアップから復元」でまとめて選ぶ</td></tr>
+<tr><td>B：フルだけで</td><td>増分が足りない。日曜の状態に戻したい</td><td>フル_◯◯◯◯.json だけを「復元する」で選ぶ</td></tr>
+<tr><td>C：コマンドで</td><td>パソコンで復元ファイルを作りたい</td><td>backup-worker/tools/restore.mjs を使う（復元手順書を参照）</td></tr>
+</table>
+<div class="tip"><b>ポイント</b>ファイルを間違って消したときは、Google ドライブのゴミ箱から戻せることがあります。</div>
+</section>
+<p class="foot"><a href="./">帳簿アプリに戻る</a>　<a href="privacy.html">プライバシーポリシー</a></p>
+</main>
+<a class="totoc" href="#toc" aria-label="目次へ戻る">▲ 目次</a>
+</body>
+</html>

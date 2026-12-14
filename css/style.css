@@ -1,0 +1,494 @@
+/* 見た目（色・レイアウト・スマホ対応） */
+:root{--bg:#f6f5ef;--card:#fff;--ink:#222;--sub:#666;--line:#ddd;--main:#2f7d32;--main2:#e8f3e8;--warn:#b3261e}
+:root{--hat:#b8741a;--hat2:#fbeedb;--allc:#3d5a80;--all2:#e3eaf3}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1d1a;--card:#262925;--ink:#eee;--sub:#aaa;--line:#3a3d38;--main:#6fbf73;--main2:#2c3a2d;--warn:#ff8a80;--hat:#b8741a;--hat2:#3b3022;--allc:#4a6f9c;--all2:#26313f}}
+/* モードごとに全体の色を切り替える（田んぼ=緑 / 畑=茶 / 全体=青） */
+body.hat{--main:var(--hat);--main2:var(--hat2)}
+body.all{--main:var(--allc);--main2:var(--all2)}
+/* --fill＝白い文字をのせる「塗り」の色（ヘッダー・塗りボタンなど）。
+   明るい画面では --main と同じ。暗い画面（ダークモード）では --main が明るい色になり白い文字が読みにくいので、濃い色にする */
+body{--fill:var(--main)}
+@media(prefers-color-scheme:dark){body{--fill:#2e7d32}body.hat{--fill:#9a5f12}body.all{--fill:#3d5a80}}
+#modes{flex-basis:100%;display:flex;gap:8px}
+#modes button{flex:1;max-width:220px;padding:10px 0;font-size:18px;font-weight:bold;border:2px solid #fff;border-radius:10px 10px 0 0;background:#fff3;color:#fff;cursor:pointer}
+#modes button.on{background:#fff;color:var(--fill)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Yu Gothic UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--fill);color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header button.g{color:#fff;border-color:#fff}
+header label.yr{margin:0;color:#fff}
+#lastBk{font-size:13px}
+footer{text-align:center;padding:8px 16px 24px;font-size:13px}
+footer a{color:var(--sub)}
+#extras{margin:0 auto 12px;width:fit-content}
+#extras summary,.card summary{cursor:pointer}
+body.all #extras{display:none}
+/* バージョンの表示（プライバシーポリシーの左） */
+#appVer{color:var(--sub);margin-right:12px}
+#appVer:empty{display:none}
+footer a.guide{margin-right:12px}
+a{color:var(--main)}
+header h1{font-size:18px;margin:0;flex:1}
+header select{font-size:15px;padding:3px}
+nav{display:flex;gap:2px;flex-wrap:wrap;padding:8px 12px 0;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:8px 14px;cursor:pointer;color:var(--sub);font-size:15px;border-bottom:3px solid transparent}
+nav button.on{color:var(--main);border-color:var(--main);font-weight:bold}
+main{padding:16px;max-width:1200px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 10px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--main2);font-weight:600}
+td.n,th.n{text-align:right}
+.scroll{overflow-x:auto}
+button.b{background:var(--fill);color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer;font-size:14px}
+button.g{background:none;color:var(--main);border:1px solid var(--main);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px}
+button.d{color:var(--warn);border-color:var(--warn)}
+.bar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi div{background:var(--main2);border-radius:8px;padding:10px}
+.kpi small{color:var(--sub);display:block}.kpi b{font-size:20px}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:min(520px,94vw);padding:16px;overflow:hidden}
+dialog::backdrop{background:#0006}
+/* 入力画面：中身だけスクロールし、キャンセル／確定ボタンは常に下に表示する */
+dialog[open]{display:flex;flex-direction:column;max-height:92vh;max-height:92dvh}
+#frm,#qsFrm{display:flex;flex-direction:column;min-height:0;flex:1;margin:0}
+#frm h2{flex:none}
+.fbody{flex:1;min-height:0;overflow-y:auto;padding:0 4px 8px 0}
+.fbar{flex:none;display:flex;flex-direction:row-reverse;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+.fbar button{flex:1;padding:10px 14px;font-size:15px}
+/* 入力画面のカレンダー */
+.guidelink{display:inline-flex;align-items:center;gap:4px;padding:3px 12px;border:1px solid var(--main);border-radius:999px;color:var(--ink);font-size:14px;font-weight:bold;text-decoration:none;background:var(--card)}
+.guidelink::before{content:"?";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--main) 72%,#000);color:#fff;font-size:12px} /* 畑の茶色でも白い「?」が読めるよう少し暗く */
+.guidelink:hover,.guidelink:focus-visible{background:var(--main2)}
+p .guidelink,.hint .guidelink{margin-left:6px;padding:0 10px;font-size:13px}
+.byline{font-size:12px;color:var(--sub,#666);margin-top:3px;white-space:nowrap}
+.dates .drow{margin-bottom:6px}
+.dates .drow-in{display:flex;gap:6px;align-items:center}
+.dates .drow-in input{flex:1;min-width:0}
+.dates .dno{flex:none;min-width:3.5em;font-weight:bold;color:var(--main)}
+.cal{border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px;background:var(--card)}
+.cal .ch{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.cal .ch b{flex:1;text-align:center}
+.cal .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal .cg span{text-align:center;font-size:12px;color:var(--sub)}
+.cal .cg button{padding:7px 0;border:1px solid transparent;border-radius:6px;background:none;color:var(--ink);cursor:pointer;font-size:14px}
+.cal .cg button:hover{background:var(--main2)}
+.cal .cg button.td{border-color:var(--main)}
+.cal .cg button.sun{color:var(--warn)}
+.cal .cg button.sat{color:#5b8fd6}
+.cal .cg button.sel{background:var(--fill);color:#fff}
+label{display:block;margin:8px 0 2px;font-size:13px;color:var(--sub)}
+input,select,textarea{width:100%;padding:7px;font-size:15px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:auto}
+#status{flex-basis:100%;border-radius:6px;padding:6px 10px;font-size:14px;background:#fff3;}
+#status.ng{background:#b3261e;color:#fff}
+#status.checklist{background:#fff3cd;color:#493900}
+#status .sthead{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:4px 0}
+#saveError{flex-basis:100%;background:#b3261e;color:#fff;padding:8px 12px;border-radius:6px}
+#lastBk{white-space:pre-line}
+#status ul{margin:4px 0 0;padding-left:20px}
+#status .sthead{display:flex;justify-content:space-between;gap:12px;cursor:pointer;user-select:none;font-weight:bold}
+#status .sthead span:last-child{font-weight:normal;font-size:13px;white-space:nowrap;opacity:.9}
+/* 用語ヘルプ（? マーク）とふきだし */
+.q{display:inline-block;width:18px;height:18px;line-height:18px;border-radius:50%;background:var(--fill);color:#fff;font-size:12px;text-align:center;cursor:pointer;margin-left:4px;font-weight:bold;vertical-align:middle;font-style:normal}
+#tip{position:fixed;margin:0;inset:auto;max-width:min(340px,92vw);background:var(--card);color:var(--ink);border:2px solid var(--main);border-radius:10px;padding:10px 12px;font-size:14px;box-shadow:0 4px 14px #0005;white-space:normal;line-height:1.6}
+#tip b{color:var(--main)}
+#tip .ex{display:block;margin-top:6px;background:var(--main2);border-radius:6px;padding:6px 8px;font-size:13px}
+/* 棒グラフ・はじめかた */
+.hb{display:inline-block;height:12px;border-radius:3px;background:var(--main);vertical-align:middle;min-width:2px}
+.hb.cost{background:#c0504d}
+.steps{display:flex;gap:8px;flex-wrap:wrap}
+.step{flex:1;min-width:150px;border:2px dashed var(--line);border-radius:10px;padding:10px;text-align:center;cursor:pointer;background:var(--card);color:var(--ink);font:inherit}
+.step.done{border:2px solid var(--main);background:var(--main2)}
+.step b{display:block;font-size:16px}
+.step small{color:var(--sub)}
+.gloss td{white-space:normal;vertical-align:top}
+header button:disabled{opacity:.4;cursor:default}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:24px;font-size:15px;z-index:50;box-shadow:0 4px 14px #0006}
+#toast[hidden]{display:none}
+.rq{color:#e53935;font-weight:bold;margin-left:3px}
+.fld[hidden]{display:none}
+/* 面積の入力（a ＝ 町・反・畝）：数字の欄と単位を1組にして、折り返しても単位が離れない */
+.area{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.area .au{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.area .au input{width:76px}
+.area .au:first-child input{width:104px}
+.area .eq{color:var(--sub)}
+/* e-Tax入力ガイドの表：項目名は折り返し、金額と「コピー」ボタンは折り返さない（狭い画面でもボタンが見える） */
+.et td:first-child,.et th:first-child{white-space:normal;min-width:9em}
+/* 一覧の右端の「複製・編集・削除」は、表を横にスクロールしても見えるように固定する（パソコン幅） */
+@media(min-width:721px){
+  .lt td.act,.lt tr.hd th:last-child{position:sticky;right:0}
+  .lt td.act{background:var(--card);box-shadow:-6px 0 6px -6px #0004}
+}
+.hint{color:var(--sub);font-size:13px}
+.warn{color:var(--warn)}
+
+/* ===== 画面が狭いとき（スマホ・縮めたウィンドウ）の見やすさ ===== */
+@media(max-width:720px){
+  body{font-size:16px}
+  header{padding:8px 10px;gap:8px}
+  /* 1行目：アプリ名と年分／2行目：ボタン（元に戻す・やり直すは記号だけ）にまとめて、ヘッダーの高さをおさえる */
+  header h1{font-size:15px;flex:1 1 calc(100% - 140px);min-width:0}
+  header label.yr{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;flex:none}
+  header button.g{min-height:36px;padding:4px 9px}
+  header button .t{display:none}
+  #undoBtn,#redoBtn{min-width:40px} /* 以前は矢印の記号だけだったので大きくしていた。今は文字なので、ほかのボタンと同じ大きさ */
+  #syncBtn{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+  #lastBk{flex-basis:100%;font-size:12px}
+  #modes{gap:4px}
+  #modes button{max-width:none;font-size:15px;padding:9px 0;border-radius:8px 8px 0 0}
+  #status{font-size:13px}
+  /* タブは折り返さず、横にスワイプして選ぶ */
+  nav{flex-wrap:nowrap;overflow-x:auto;padding:6px 6px 0;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  nav button{flex:none;white-space:nowrap;padding:10px 12px}
+  main{padding:10px}
+  .card{padding:10px;margin-bottom:12px}
+  .kpi{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .kpi b{font-size:18px}
+  .step{min-width:calc(50% - 8px)}
+  /* 押しやすい大きさにする（入力欄は16px以上でスマホの自動拡大を防ぐ） */
+  input,select,textarea{font-size:16px;padding:9px}
+  button.b,button.g{min-height:40px}
+  .bar button,.bar select{flex:none}
+  dialog{width:96vw;padding:12px}
+  dialog[open]{max-height:94vh;max-height:94dvh}
+  /* 一覧表は、1件ずつのカード表示にする（横スクロールなしで読める） */
+  .lt,.lt tbody,.lt tr,.lt td{display:block;width:100%}
+  .lt tr.hd{display:none}
+  .lt tr{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;padding:6px 10px;background:var(--card)}
+  .lt td{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:5px 0;white-space:normal;text-align:right;word-break:break-word}
+  .lt td::before{content:attr(data-label);color:var(--sub);font-size:13px;flex:none;text-align:left}
+  .lt td:empty{display:none}
+  .lt td.act{border-bottom:0;justify-content:flex-end;flex-wrap:wrap;gap:6px;padding-top:8px}
+  .lt td.act::before{content:none}
+  .lt td.hint{display:block;text-align:center}
+  .lt td.hint::before{content:none}
+}
+
+/* 区画マップ */
+/* 畑らしい色：--ground＝地面／--soil＝区画の土／--soil2＝土の縁／--aze＝畑の外周（あぜ）の草 */
+.mapsvg{--ground:#efe6d3;--soil:#8a6748;--soil2:#5b412b;--aze:#8bb04a;--gridc:rgba(110,80,40,.16)}
+@media(prefers-color-scheme:dark){.mapsvg{--ground:#29241c;--soil:#6f5239;--soil2:#33251a;--aze:#5f7d33;--gridc:rgba(255,235,200,.07)}}
+.mapsvg{width:100%;min-width:720px;height:auto;display:block;background:var(--ground);border:1px solid var(--line);border-radius:12px}
+.mapsvg .grid{fill:none;stroke:var(--gridc);stroke-width:1}
+.mapsvg .aze{fill:none;stroke:var(--aze);stroke-width:6;stroke-opacity:.75;pointer-events:none}
+.mapsvg .fz{cursor:pointer}
+.mapsvg line.snapg{stroke:#e53935;stroke-width:1.5;stroke-dasharray:4 3;pointer-events:none;vector-effect:non-scaling-stroke}
+.mapsvg .fz.sel{cursor:move;touch-action:none} /* 選んだ区画だけ、そのまま動かせる（ほかの区画の上では指で地図をスクロールできる） */
+@media(pointer:fine){.mapsvg .fz{cursor:grab}.mapsvg .fz.sel{cursor:move}}
+/* 区画＝土の色に畝の筋（.rg）。自分で色を決めた区画（.tint）はその色。植付予定は、作物の色の点線で囲む */
+.mapsvg .fz .bg{fill:var(--soil);stroke:var(--soil2);stroke-width:2.5}
+.mapsvg .fz.tint .bg{fill:var(--cu)}
+.mapsvg .fz.plan .bg{stroke:var(--c);stroke-width:4;stroke-dasharray:10 6}
+.mapsvg .fz .rg{pointer-events:none}
+.mapsvg .fz text{font-size:calc(14px*var(--fs,1));fill:var(--t,#fff);pointer-events:none}
+/* 空いている区画の「＋ 植える」の印 */
+.mapsvg .pm{pointer-events:none}
+.mapsvg .pm rect{fill:#fff;fill-opacity:.92;stroke:var(--soil2);stroke-width:1.5}
+.mapsvg .pm text{fill:#2e7d32;font-weight:700}
+.mapsvg .fz:not(.grow):hover .pm rect{fill-opacity:1}
+.mapsvg .fz text.b{font-size:calc(15px*var(--fs,1));font-weight:700}
+.mapsvg .fz.grow text.bt{fill:#fff;font-size:calc(13px*var(--fs,1))}
+.mapsvg .fz.grow text.bt.b{font-size:calc(14px*var(--fs,1))}
+.mapsvg .dir text{font-size:15px;font-weight:700;fill:var(--sub);pointer-events:none}
+.mapsvg .dir .nl{fill:#d32f2f}
+.mapsvg .rose{fill:var(--card);stroke:var(--sub);stroke-width:1.5;fill-opacity:.85}
+.mapsvg .north{fill:#d32f2f}
+.mapsvg .south{fill:var(--sub)}
+.mapsvg .fz.sel .bg{stroke:#ffb300;stroke-width:5;stroke-dasharray:none}
+/* 大きさを変える取っ手：四隅・四辺（辺は透明な帯で、辺のどこでもつかめる。つまみは目印） */
+.mapsvg rect.hz{touch-action:none}
+.mapsvg rect.he{fill:transparent;stroke:none}
+.mapsvg .fz>rect.hk{fill:#ffb300;stroke:#333;stroke-width:1.5}
+.mapsvg svg[data-pid]>rect.hk{fill:transparent;stroke:none} /* 作物の帯の四角（つまみ）は見せない。つかめる場所は同じで、上に来るとカーソルの形が変わる */
+.mapsvg .fz>rect.he:hover{fill:rgba(255,179,0,.35)}
+.mapsvg svg[data-pid]>rect.he:hover,.mapsvg svg[data-pid]>rect.hk:hover{fill:rgba(255,255,255,.35)}
+.maplg{display:inline-flex;align-items:center;gap:4px;margin-right:12px;font-size:13px}
+.maplg i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.mapsel{margin-left:auto;display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mapsvg .fz.sel svg[data-pid]{cursor:move;touch-action:none}
+.mapsvg .dir{pointer-events:none}
+
+/* ===== 区画マップの追加分：サブタブ・藁/マルチ・時間軸・スマホ調整・Safari対応 ===== */
+.subtab{display:inline-flex;gap:4px}
+.subtab button{border:1px solid var(--main);background:none;color:var(--main);padding:6px 12px;border-radius:16px;cursor:pointer;font-size:14px;touch-action:manipulation}
+.subtab button.on{background:var(--fill);color:#fff;font-weight:bold}
+.chk{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;margin:0}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle}
+.mapsvg{aspect-ratio:1000/640;-webkit-tap-highlight-color:transparent}
+.mapsvg.edit,.mapsvg.edit text{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mapsvg .rim{pointer-events:none}
+/* 履歴（時間軸） */
+.tl{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.tlnames{flex:none;width:116px;border-right:1px solid var(--line);background:var(--card)}
+.tlhead{background:var(--main2);border-bottom:1px solid var(--line)}
+.tln{display:flex;align-items:flex-start;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;overflow:hidden}
+.tln i{flex:none;width:12px;height:12px;border-radius:3px;margin-top:4px}
+.tln span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 田んぼを比べるとき：田んぼ名の見出し行と、田んぼを選ぶチェック */
+.tln.tlg{background:var(--main2);color:var(--main);font-weight:700;align-items:center;padding-top:0;padding-bottom:0}
+.tlg span{white-space:nowrap}
+.tlgh{fill:var(--main2)}
+.tlnone{font-size:12px;fill:var(--sub)}
+.tlpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 8px}
+.tlchip{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ink);padding:6px 12px;border:1px solid var(--line);border-radius:18px;cursor:pointer;font-size:14px;min-height:36px;background:var(--card)}
+.tlchip.on{border-color:var(--main);background:var(--main2);font-weight:600}
+.tlchip input{width:18px;height:18px;margin:0;accent-color:var(--main)}
+/* 農業AI：チャットと入水時間の予測 */
+.aiset{margin:6px 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.aiset summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.aist{margin:4px 0 8px;white-space:pre-line}
+.aiopt .chk{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.aiopt .chk input{width:18px;height:18px}
+.ailog{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto;margin:8px 0;padding:4px 2px}
+.aimsg{max-width:88%;padding:8px 12px;border-radius:12px;line-height:1.6}
+.aimsg.user{align-self:flex-end;background:var(--fill);color:#fff;border-bottom-right-radius:4px}
+.aimsg.assistant{align-self:flex-start;background:var(--main2);color:var(--ink);border-bottom-left-radius:4px}
+.aimsg b{display:block;font-size:12px;color:var(--main);margin-bottom:2px}
+.aitext{white-space:pre-wrap;overflow-wrap:anywhere}
+.aiin{display:flex;gap:8px;align-items:flex-end}
+.aiin textarea{flex:1;resize:vertical;min-height:44px}
+.aiin button{flex:none;min-height:44px}
+.aigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.aigrid label{margin:0}
+.aiwater summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.aipr{margin:10px 0 4px;font-size:16px}
+.aipr b{font-size:20px;color:var(--main)}
+.aipr.warn{color:var(--warn);font-size:14px}
+/* 過去の会話の一覧 */
+.aihist{list-style:none;margin:6px 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
+.aihist li{display:flex;gap:6px;align-items:stretch}
+.aihist li.on .aiho{border-color:var(--main);background:var(--main2)}
+.aiho{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 10px}
+.aiho b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:600}
+.aiho small{color:var(--sub);font-size:12px}
+.aihd{flex:none}
+/* 記録の下書き */
+.aimode{margin:8px 0 4px}
+.aidrafts{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.aidraft{border:1px solid var(--main);border-radius:10px;padding:10px 12px;background:var(--card)}
+.aidraft.saved,.aidraft.skip{border-color:var(--line);opacity:.75}
+.aidt{width:100%;border-collapse:collapse;margin:6px 0;font-size:14px}
+.aidt th{text-align:left;color:var(--sub);font-weight:normal;padding:3px 8px 3px 0;white-space:nowrap;vertical-align:top;width:9em}
+.aidt td{padding:3px 0;overflow-wrap:anywhere}
+.tlscroll{flex:1;min-width:0;-webkit-overflow-scrolling:touch}
+.tlsvg{display:block;max-width:none}
+.tlyr{fill:var(--main2)}
+.tly{font-size:13px;font-weight:700;fill:var(--ink)}
+.tlm{font-size:12px;fill:var(--sub)}
+.tlgrid{stroke:var(--line);stroke-width:1}
+.tlgrid.yr{stroke:var(--sub)}
+.tltoday{stroke:#d32f2f;stroke-width:2;pointer-events:none}
+.tltd{font-size:12px;font-weight:700;fill:#d32f2f;pointer-events:none}
+.tlb{cursor:pointer}
+.tlt{font-size:12px;font-weight:700;pointer-events:none}
+.tlk{pointer-events:none}
+.tlk circle{fill:#fff;stroke:#333;stroke-width:1.5}
+.tlk text{font-size:9px;font-weight:700;fill:#222}
+.tlkey{display:inline-block;min-width:26px;text-align:center;border:1.5px solid #333;border-radius:11px;background:#fff;color:#222;font-size:11px;padding:1px 4px}
+@media(max-width:720px){
+  .tlnames{width:88px}
+  .tln{font-size:13px;padding:6px 5px}
+  .subtab button{padding:8px 12px}
+  .chk{font-size:16px}
+  }
+/* ===== 被覆資材・ヘッダー出し入れ・経費の検索・田畑別の集計・スマホの区画マップ ===== */
+/* 被覆資材の模様（地図の帯・履歴の棒に重ねる。凡例の見本も同じ斜線） */
+.mapsvg .cv,.mapsvg .cvb{pointer-events:none}
+.cvsw{width:22px!important;height:14px!important;border:1px solid var(--sub);background-color:#78909c}
+.cvsw.mulch{background-image:repeating-linear-gradient(45deg,rgba(26,35,126,.85) 0 4px,rgba(255,255,255,.85) 4px 5px,transparent 5px 8px)}
+.cvsw.straw{background-image:repeating-linear-gradient(-45deg,rgba(224,168,0,.9) 0 4px,rgba(255,255,255,.85) 4px 5px,transparent 5px 8px)}
+.cvsw.both{background-image:repeating-linear-gradient(45deg,rgba(26,35,126,.85) 0 4px,rgba(255,255,255,.85) 4px 5px,transparent 5px 8px),repeating-linear-gradient(-45deg,rgba(224,168,0,.9) 0 4px,rgba(255,255,255,.85) 4px 5px,transparent 5px 8px)}
+.mapsvg .dir .nlm{paint-order:stroke;stroke:var(--card);stroke-width:3px}
+/* パソコンでは、囲みの <span> がないものとして並べる（レイアウトは今までと同じ） */
+.mapdate,.maptop{display:contents}
+/* 入力画面の見出しに出す「田んぼ／畑」の札 */
+.mbadge{display:inline-block;vertical-align:middle;font-size:13px;font-weight:700;padding:2px 10px;border-radius:12px;margin-left:6px;color:#fff}
+.mbadge.rice{background:#2f7d32}
+.mbadge.hat{background:#b8741a}
+/* ヘッダーの出し入れ（場所は変えず、見た目だけ上へ動かすので、下の内容はガタつかない） */
+header{position:sticky;top:0;z-index:40;transition:transform .25s ease}
+header.hdr-hide{transform:translateY(-100%)}
+@media(prefers-reduced-motion:reduce){header{transition:none}}
+/* 経費の検索・絞り込み */
+mark{background:#ffe08a;color:#222;border-radius:2px;padding:0 1px}
+.expsearch{margin:6px 0 10px}
+.expsearch .sbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.expsearch .sbox input{flex:1 1 240px;min-width:0;width:auto}
+.expsearch details{margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card)}
+.expsearch summary{cursor:pointer;font-weight:600;padding:4px 0;color:var(--main)}
+.expf{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px 12px;margin-top:6px}
+.expf .fl{margin:4px 0 0;min-width:0}
+.expf .fl input,.expf .fl select{margin-top:2px;min-width:0}
+.expcats{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:8px}
+.expcats .chk{font-size:14px}
+.lt td .hit{white-space:normal;font-size:12px;color:var(--sub);margin-top:2px;max-width:340px}
+/* 全体モード：田んぼと畑を並べて別々に集計 */
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;margin-bottom:16px}
+/* 説明文の中の選択欄（控除額・面積の換算）は、画面いっぱいに広げない */
+.hint select{width:auto;max-width:100%}
+.dgrid .card{margin-bottom:0;min-width:0}
+.dcol h2{font-size:17px}
+.dh{font-size:14px;margin:14px 0 4px;color:var(--sub)}
+.dcol .kpi{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){.dgrid{grid-template-columns:1fr}}
+@media(max-width:720px){.dcol .kpi{grid-template-columns:1fr}}
+
+/* ===== スマホ幅（区画マップ）：画面に収め、ボタンを折り返してきれいに並べる ===== */
+@media(max-width:720px){
+  /* 地図は画面の幅に収める（広い地図は、地図の中だけ横にスクロール） */
+  .mapscroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .mapsvg{min-width:0;aspect-ratio:auto}
+  /* 基準日の日付欄と「今日」ボタンは、重ならないよう横に並べる */
+  .mapdate{display:flex;flex:1 1 100%;gap:8px;align-items:flex-end;flex-wrap:nowrap;min-width:0}
+  .mapdate label{flex:1 1 auto;min-width:0}
+  .mapdate input[type=date]{width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left;min-height:40px}
+  .mapdate button{flex:none}
+  /* 「地図の上」の選択と、区画を追加・配置を編集のボタン */
+  .maptop{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1 1 100%;align-items:stretch}
+  .maptop label{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0}
+  .maptop label select{flex:1;min-width:0}
+  .maptop button{width:100%}
+  /* 畑の選択と、畑を追加・畑の情報を編集のボタン */
+  /* スマホでは、畑の選択の横に「設定」。畑を追加・畑の情報を編集・地図の上の方角（.mapmore）は、設定を開いたときだけ出す（地図をすぐ見られるように） */
+  .mapsel{margin-left:0;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+  .mapsel select{flex:1 1 0;min-width:0;width:auto}
+  .mapsel .mapgear{display:inline-block;flex:none}
+  .mapmore{display:none!important}
+  .mapopen .mapsel .mapmore{display:inline-block!important;flex:1 1 calc(50% - 4px)}
+  .mapopen .maptop label.mapmore{display:flex!important}
+  .subtab{flex-wrap:wrap}
+  /* 経費の検索：入力欄を全幅に */
+  .expsearch .sbox input{flex-basis:100%}
+  .expf{grid-template-columns:1fr 1fr}
+  .lt td .hit{max-width:none;text-align:right}
+}
+/* ===== 区画マップ：凡例・かんたん入力（mapquick.js） ===== */
+.maplg i.lgsoil{background:#8a6748;border:2px solid #5b412b}
+.maplg i.lgsoil.plan{border:2px dashed var(--main)}
+.mapgear{display:none} /* 「設定」はスマホ幅だけ。PC幅では設定がいつも見えている */
+.fbar[hidden]{display:none}
+.qsmore{margin-top:12px;border-top:1px dashed var(--line);padding-top:6px}
+.qsmore summary{cursor:pointer;font-weight:700;font-size:15px;padding:8px 0;color:var(--main);touch-action:manipulation}
+/* かんたん入力の画面：PCは中央、スマホは画面の下から出る */
+dialog.sheet{width:min(540px,94vw);padding:14px 16px}
+.qsh{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.qst{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.qst b{font-size:17px;overflow-wrap:anywhere}
+.qst span{font-size:13px;color:var(--sub)}
+.qsx{flex:none;min-width:40px;min-height:40px;font-size:16px}
+/* 区画名の変更（かんたん入力の見出しの下） */
+.qsrn{align-self:flex-start;margin-top:4px;min-height:36px;padding:4px 10px;font-size:13px}
+.qsrn[hidden],.qsrnbox[hidden],.qserr[hidden]{display:none}
+.qsrnbox{margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.qsrnbox label{margin-top:0}
+.qserr{color:var(--warn);margin:6px 0 0}
+.qsbody label{margin-top:10px}
+.qsh3{font-size:15px;margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line)}
+.qsbody>.qsh3:first-child{border-top:0;padding-top:0;margin-top:0}
+/* 栽培中・予定の作物の行 */
+.qsl{display:flex;flex-direction:column;gap:8px}
+.qsc{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.qsc .sw{flex:none;width:18px;height:18px;border-radius:5px}
+.qsn{flex:1;min-width:0;display:flex;flex-direction:column}
+.qsn b{overflow-wrap:anywhere}
+.qsn span{font-size:13px;color:var(--sub)}
+.qsc button{flex:none;min-height:40px;touch-action:manipulation}
+/* 選ぶボタン（前に植えた作物・◯日後） */
+.qchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.qchip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink);font-size:14px;cursor:pointer;touch-action:manipulation}
+.qchip.on{border-color:var(--main);background:var(--main2);font-weight:700}
+.q2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.q2 input[type=date]{width:100%;min-width:0;min-height:40px}
+#mapToast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);max-width:min(92vw,520px);background:#222;color:#fff;padding:10px 16px;border-radius:22px;font-size:14px;line-height:1.4;box-shadow:0 4px 16px #0006;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
+#mapToast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){#mapToast{transition:none}}
+@media(max-width:720px){
+  dialog.sheet{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;border-width:1px 0 0;padding:8px 12px calc(12px + env(safe-area-inset-bottom))}
+  dialog.sheet[open]{max-height:88vh;max-height:88dvh}
+  dialog.sheet form::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px} /* つまみ */
+  .qsc{flex-wrap:wrap}
+  .qsn{flex-basis:calc(100% - 30px)}
+  .qsc button{flex:1}
+  .qchip{min-height:42px;font-size:15px}
+  .q2 input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
+}
+.mapsvg .fz:focus{outline:none}
+.mapsvg .fz:focus-visible .bg{stroke:#ffb300;stroke-width:5;stroke-dasharray:none} /* キーボードで選んでいる区画 */
+
+/* 区画マップ：作物を植える（畑の選択の下） */
+.mapplant{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px}
+.mapplant.open{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card,#fff)}
+.mapplant .mpplot{margin:0;display:flex;align-items:center;gap:6px;flex:1 1 220px}
+.mapplant .mpplot select{flex:1;min-width:0}
+.mapplant .mpcrops{flex-basis:100%;margin:0}
+
+/* 共通の操作列。画面幅によらず同じ順序と列数を保つ */
+:root{--gutter:clamp(10px,3vw,20px);--shell:960px}
+@media(prefers-color-scheme:light){
+  :root{--bg:#f4f7f5;--ink:#182f29;--sub:#596c65;--line:#dce6e1;--main:#12634e;--main2:#e3f3eb;--hat:#93531d;--allc:#325a86}
+}
+header{padding:9px max(var(--gutter),calc((100% - var(--shell))/2 + var(--gutter))) 0;background:var(--card);color:var(--ink);gap:7px;border-bottom:1px solid var(--line)}
+header h1,header label.yr{display:flex;align-items:center;gap:5px;color:inherit;white-space:nowrap}
+header h1{flex:1;font-size:clamp(15px,4vw,19px)}
+header label.yr{font-size:14px;gap:2px}
+header select,.menuBtn{width:auto;padding:4px 7px;min-height:36px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:inherit;cursor:pointer}
+header select{font-size:16px}
+#modes{gap:3px;background:var(--bg);border-radius:12px;padding:4px}
+#modes button{max-width:none;font-size:15px;padding:7px 0;min-height:36px;background:none;border:none;color:var(--sub);border-radius:9px}
+#modes button.on{background:var(--fill);color:white}
+#nav{flex:1 0 100%;display:grid;grid-template-columns:repeat(5,1fr);overflow:visible;border:none;padding:0;gap:0}
+#nav>button{padding:6px 0 9px;min-height:38px;font-size:clamp(13px,3.6vw,15px)}
+.panel{position:fixed;inset:52px max(10px,calc((100% - var(--shell))/2 + var(--gutter))) auto auto;margin:0;border-radius:15px;border:1px solid var(--line);box-shadow:0 8px 36px #142c2526;background:var(--card);color:var(--ink);width:min(300px,94vw);max-height:calc(100dvh - 65px);padding:10px;overflow:auto}
+.panel:popover-open{display:grid;gap:5px}
+#otherTabs{top:min(144px,32vh);max-height:calc(68dvh - 10px)}
+header .panel button,header .panel button.g,#tools a{color:var(--ink);background:var(--bg);border:0;border-radius:8px;min-height:41px;padding:9px 12px;text-align:left;font-size:14px;white-space:normal}
+#tools a{display:flex;align-items:center;text-decoration:none}
+#tools:popover-open{grid-template-columns:1fr 1fr}
+#tools>:not(#undoBtn,#redoBtn){grid-column:1/-1}
+#lastBk{color:var(--sub);padding:6px}
+#otherTabs button.on,.panel button:hover,#nav>button:hover,.step:hover{background:var(--main2);color:var(--main)}
+#status{max-width:var(--shell);margin:8px auto 0}
+#view{padding:var(--gutter)}
+#view:has(.overview){max-width:var(--shell)}
+.card,dialog{border-radius:15px;box-shadow:0 2px 6px #152c2305}
+button.b,button.g{border-radius:9px;min-height:38px}
+button.b:hover{filter:brightness(1.1)}
+.overview{padding:var(--gutter);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.balance{position:relative;isolation:isolate;overflow:hidden;margin:calc(-1 * var(--gutter));margin-bottom:0;background:linear-gradient(110deg,#0002,#fff1),var(--fill);color:white;padding:17px max(16px,var(--gutter));border-radius:14px 14px 0 0}
+.balance svg{position:absolute;right:0;bottom:0;width:min(51%,340px);opacity:.66;z-index:-1}
+.balance h2,.balance p{margin:0;font-size:14px;font-weight:500}
+.balance strong{font-size:clamp(28px,7vw,38px);letter-spacing:.02em}
+.balance strong small{font-size:17px}
+.balance p{font-size:13px}
+.metrics,.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter)}
+.metrics{margin:16px 0;color:var(--sub);font-size:14px}
+.metrics b{display:block;font-size:clamp(17px,4.6vw,23px);color:var(--ink);margin:3px 0 7px}
+.meter,.meter i{height:6px;border-radius:6px;background:var(--line);display:block}
+.meter i{background:var(--main)}
+.metrics>div+div i{background:#db8446}
+.quick button.b{font-weight:bold;min-height:45px;font-size:15px;padding:6px}
+.quick button:first-child{color:var(--main);background:var(--main2)}
+.card summary{font-size:15px;font-weight:bold;padding:3px}
+.setup small{float:right;color:var(--sub);font-weight:400}
+.steps{margin-top:9px;gap:5px}
+.steps .step{min-width:0;border:1px solid var(--line);padding:8px 1px;font-size:clamp(12px,3.3vw,15px);font-weight:600;min-height:44px}
+.step span{display:inline-grid;place-items:center;background:var(--main2);color:var(--main);border-radius:50%;width:1.55em;height:1.55em;margin-right:4px}
+@media(max-width:375px){header h1 svg{width:24px}.step span{display:grid;margin:0 auto 3px}.menuBtn{padding:4px}}
+@media(max-height:520px){header{position:static}header.hdr-hide{transform:none}}
+.transaction{border-top:1px solid var(--line)}
+.transaction summary{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;min-height:50px;font-weight:400;font-variant-numeric:tabular-nums}
+.transaction summary::-webkit-details-marker{display:none}
+.transaction summary time{color:var(--sub);font-size:14px}
+.transaction summary span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.transaction summary::after{content:'＋';color:var(--main)}
+.transaction[open] summary::after{content:'−'}
+.transaction[open] summary,.transaction summary:hover{background:var(--main2)}
+.transaction :is(table,tbody,tr){display:block;width:100%}
+.transaction .lt tr{padding:8px;border:none;margin:0}
+.transaction .lt td{display:flex;justify-content:space-between;gap:8px;white-space:normal;overflow-wrap:anywhere;padding:5px 0;text-align:right}
+.transaction td[data-label]::before{content:attr(data-label);color:var(--sub);font-size:13px;flex:none}
+.transaction .lt td.act{position:static;box-shadow:none;justify-content:flex-end;flex-wrap:wrap;border:none}

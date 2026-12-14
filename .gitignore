@@ -1,0 +1,19 @@
+# 秘密情報（絶対にコミットしない）
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+
+# 自動で作られるもの
+.venv/
+__pycache__/
+node_modules/
+.wrangler/
+deploy/
+wrangler.old.jsonc
+
+# OS・エディタのごみ
+.DS_Store
+Thumbs.db
